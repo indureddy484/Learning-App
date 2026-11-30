@@ -937,3 +937,359 @@
     gap: 8px;
   }
 }
+.festival-practice-top {
+  display: flex;
+  justify-content: flex-end;
+  margin: 12px 0 18px;
+}
+
+.festival-practice-open {
+  background: #3288ca;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.festival-practice-open:hover {
+  background: #2475b5;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 480px) {
+  .festival-practice-top {
+    justify-content: center;
+  }
+
+  .festival-practice-open {
+    width: 100%;
+  }
+}
+/* Festivals Quiz - Practice Worksheet popup */
+.practice-print-area {
+  display: flex;
+  justify-content: center;
+  margin: 18px auto 24px;
+}
+
+.quiz-print-button {
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #3288ca;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.quiz-print-button:hover {
+  background: #2475b5;
+  transform: translateY(-1px);
+}
+
+.festival-practice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(25, 40, 65, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.festival-practice-modal {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  padding: 30px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgba(20, 40, 80, 0.24);
+  text-align: center;
+  animation: festivalModalIn 0.2s ease-out;
+}
+
+@keyframes festivalModalIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.festival-practice-icon {
+  margin-bottom: 10px;
+  font-size: 43px;
+  line-height: 1.2;
+}
+
+.festival-practice-modal h2 {
+  margin: 0 0 10px;
+  color: #294a7c;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.festival-practice-description {
+  margin: 0 0 22px;
+  color: #71809a;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.festival-practice-modal label {
+  display: block;
+  margin: 0 0 9px;
+  color: #405273;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.festival-practice-modal select,
+.festival-practice-modal input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 18px;
+  padding: 12px 13px;
+  border: 2px solid #dce5f3;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #263b5c;
+  font: inherit;
+  font-size: 16px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.festival-practice-modal select:focus,
+.festival-practice-modal input:focus {
+  border-color: #3989cc;
+  box-shadow: 0 0 0 3px rgba(57, 137, 204, 0.12);
+}
+
+.festival-practice-hint {
+  margin: -9px 0 18px;
+  color: #8792a6;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.festival-practice-error {
+  margin: 0 0 14px;
+  color: #c43d3d;
+  font-size: 13px;
+  text-align: left;
+}
+
+.festival-practice-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.festival-practice-actions button {
+  width: 100%;
+  min-height: 47px;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.festival-practice-generate {
+  background: #3288ca;
+  color: #fff;
+}
+.festival-practice-generate:hover {
+  background: #2475b5;
+  transform: translateY(-1px);
+}
+.festival-practice-cancel {
+  background: #edf2fa;
+  color: #40577e;
+}
+.festival-practice-cancel:hover {
+  background: #e1e9f6;
+}
+
+@media (max-width: 520px) {
+  .festival-practice-modal { padding: 24px 20px; border-radius: 16px; }
+  .festival-practice-modal h2 { font-size: 20px; }
+}
+/* Festivals Quiz - Practice Worksheet popup */
+.practice-print-area {
+  display: flex;
+  justify-content: center;
+  margin: 18px auto 24px;
+}
+
+.quiz-print-button {
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #3288ca;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.quiz-print-button:hover {
+  background: #2475b5;
+  transform: translateY(-1px);
+}
+
+.festival-practice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(25, 40, 65, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.festival-practice-modal {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  padding: 30px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgba(20, 40, 80, 0.24);
+  text-align: center;
+  animation: festivalModalIn 0.2s ease-out;
+}
+
+@keyframes festivalModalIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.festival-practice-icon {
+  margin-bottom: 10px;
+  font-size: 43px;
+  line-height: 1.2;
+}
+
+.festival-practice-modal h2 {
+  margin: 0 0 10px;
+  color: #294a7c;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.festival-practice-description {
+  margin: 0 0 22px;
+  color: #71809a;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.festival-practice-modal label {
+  display: block;
+  margin: 0 0 9px;
+  color: #405273;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.festival-practice-modal select,
+.festival-practice-modal input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 18px;
+  padding: 12px 13px;
+  border: 2px solid #dce5f3;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #263b5c;
+  font: inherit;
+  font-size: 16px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.festival-practice-modal select:focus,
+.festival-practice-modal input:focus {
+  border-color: #3989cc;
+  box-shadow: 0 0 0 3px rgba(57, 137, 204, 0.12);
+}
+
+.festival-practice-hint {
+  margin: -9px 0 18px;
+  color: #8792a6;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.festival-practice-error {
+  margin: 0 0 14px;
+  color: #c43d3d;
+  font-size: 13px;
+  text-align: left;
+}
+
+.festival-practice-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.festival-practice-actions button {
+  width: 100%;
+  min-height: 47px;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.festival-practice-generate {
+  background: #3288ca;
+  color: #fff;
+}
+.festival-practice-generate:hover {
+  background: #2475b5;
+  transform: translateY(-1px);
+}
+.festival-practice-cancel {
+  background: #edf2fa;
+  color: #40577e;
+}
+.festival-practice-cancel:hover {
+  background: #e1e9f6;
+}
+
+@media (max-width: 520px) {
+  .festival-practice-modal { padding: 24px 20px; border-radius: 16px; }
+  .festival-practice-modal h2 { font-size: 20px; }
+}

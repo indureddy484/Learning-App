@@ -1,0 +1,89 @@
+/* Practice Questions modal */
+.festival-practice-component { width: 100%; }
+.festival-practice-trigger-wrap { display: flex; justify-content: center; margin: 18px auto 24px; }
+.festival-practice-trigger { padding: 12px 22px; border: 0; border-radius: 10px; background: #3288ca; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s ease, transform .2s ease; }
+.festival-practice-trigger:hover { background: #2475b5; transform: translateY(-1px); }
+.festival-practice-overlay { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(25,40,65,.48); backdrop-filter: blur(3px); }
+.festival-practice-modal { box-sizing: border-box; display: flex; flex-direction: column; width: 100%; max-width: 440px; max-height: calc(100vh - 36px); overflow-y: auto; padding: 30px; border-radius: 20px; background: #fff; box-shadow: 0 15px 45px rgba(20,40,80,.2); text-align: center; }
+.festival-practice-icon { margin-bottom: 10px; font-size: 43px; }
+.festival-practice-modal h2 { margin: 0 0 10px; color: #294a7c; font-size: 23px; }
+.festival-practice-description { margin: 0 0 18px; color: #71809a; font-size: 14px; line-height: 1.5; }
+.festival-practice-modal label { display: block; margin: 0 0 9px; color: #405273; font-size: 14px; font-weight: 700; text-align: left; }
+.festival-practice-modal select, .festival-practice-modal input { box-sizing: border-box; width: 100%; min-height: 48px; margin: 0 0 18px; padding: 12px 13px; border: 2px solid #dce5f3; border-radius: 10px; outline: none; background: #fff; color: #263b5c; font: inherit; font-size: 16px; }
+.festival-practice-modal select:focus, .festival-practice-modal input:focus { border-color: #3989cc; box-shadow: 0 0 0 3px rgba(57,137,204,.12); }
+.festival-practice-hint { margin: -9px 0 18px; color: #8792a6; font-size: 12px; line-height: 1.45; text-align: left; }
+.festival-practice-error { margin: 0 0 14px; color: #c43d3d; font-size: 13px; text-align: left; }
+.festival-practice-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+.festival-practice-actions button { width: 100%; min-height: 47px; padding: 12px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; }
+.festival-practice-generate { background: #3288ca; color: #fff; }
+.festival-practice-generate:hover { background: #2475b5; }
+.festival-practice-cancel { background: #edf2fa; color: #40577e; }
+.festival-practice-cancel:hover { background: #e1e9f6; }
+@media (max-width: 520px) { .festival-practice-modal { padding: 24px 20px; border-radius: 16px; } .festival-practice-modal h2 { font-size: 20px; } }
+
+/* These rules are copied with the app stylesheets into the separate print window. */
+.festival-print-body { margin: 0; padding: 0; background: #eef3f9; color: #263b5c; font-family: Arial, sans-serif; }
+.festival-print-toolbar { position: sticky; top: 0; z-index: 2; padding: 14px; background: #fff; border-bottom: 1px solid #dce5f0; text-align: center; }
+.festival-print-toolbar button { padding: 12px 22px; border: 0; border-radius: 8px; background: #3288ca; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+.festival-print-page { box-sizing: border-box; width: 210mm; min-height: 297mm; margin: 20px auto; padding: 17mm; background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+.festival-print-title { margin: 0; color: #245d91; text-align: center; font-size: 27px; }
+.festival-print-subtitle { margin: 8px 0 25px; color: #71809a; text-align: center; font-size: 15px; }
+.festival-print-student-info { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 22px; color: #263b5c; font-size: 14px; }
+.festival-print-section-title { margin: 0 0 10px; padding-bottom: 9px; border-bottom: 2px solid #8ba9c8; color: #294a7c; font-size: 19px; }
+.festival-print-instruction { margin: 0 0 16px; color: #526783; font-size: 13px; }
+.festival-print-mcq-list { padding-left: 25px; }
+.festival-print-mcq-question { margin-bottom: 14px; padding: 12px 15px; border: 1px solid #d9e4f0; border-radius: 9px; break-inside: avoid; page-break-inside: avoid; }
+.festival-print-question-text { margin: 0 0 8px; color: #263b5c; font-size: 14px; font-weight: 700; line-height: 1.45; }
+.festival-print-options { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 18px; color: #344a67; font-size: 13px; }
+.festival-print-match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.festival-print-match-card { padding: 15px; border: 1px solid #d9e4f0; border-radius: 10px; break-inside: avoid; }
+.festival-print-match-card h3 { margin: 0 0 12px; color: #287cb9; font-size: 15px; }
+.festival-print-match-card li { margin: 0 0 13px; padding-left: 4px; font-size: 13px; }
+.festival-print-blank { white-space: nowrap; }
+.festival-print-picture-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+/* Word-search exercises should be shown one at a time, never side by side. */
+.festival-print-word-grid-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.festival-print-picture-card, .festival-print-word-card { padding: 12px; border: 1px solid #d9e4f0; border-radius: 10px; break-inside: avoid; page-break-inside: avoid; }
+.festival-print-picture-card p, .festival-print-word-card p { margin: 0 0 8px; font-size: 13px; }
+.festival-print-picture-card img { display: block; width: 100%; height: 115px; margin: 5px auto 9px; object-fit: contain; }
+.festival-print-picture-options { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 11px; }
+.festival-print-letter-grid { display: grid; gap: 1px; width: max-content; margin: 0 auto; }
+.festival-print-letter-grid span { display: flex; width: 22px; height: 22px; align-items: center; justify-content: center; border: 1px solid #9aabc0; color: #263b5c; font-size: 10px; font-weight: 700; }
+.festival-print-answer-page { break-before: page; page-break-before: always; }
+.festival-print-answer-list { padding-left: 24px; }
+.festival-print-answer-list li { margin-bottom: 12px; padding: 8px 10px; border-bottom: 1px solid #dce5f0; font-size: 13px; break-inside: avoid; }
+@page { size: A4; margin: 12mm; }
+@media print {
+  .festival-print-body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .festival-print-toolbar { display: none !important; }
+  .festival-print-page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  .festival-print-mcq-question, .festival-print-match-card, .festival-print-picture-card, .festival-print-word-card { break-inside: avoid; page-break-inside: avoid; }
+  .festival-print-answer-page { break-before: page; page-break-before: always; }
+}
+@media screen and (max-width: 850px) { .festival-print-page { width: 100%; min-height: 0; margin: 10px 0; padding: 20px; } }
+
+/* Level 4 - Word Search worksheet */
+.festival-print-word-question {
+  color: #263b5c;
+  font-size: 14px !important;
+  line-height: 1.5;
+  margin: 0 0 12px !important;
+}
+.festival-print-word-card {
+  padding: 15px;
+  background: #fbfdff;
+}
+.festival-print-letter-grid {
+  gap: 2px;
+}
+.festival-print-letter-grid span {
+  width: 25px;
+  height: 25px;
+  border: 1px solid #b8c9dc;
+  border-radius: 3px;
+  background: #fff;
+  font-size: 11px;
+}
+@media screen and (max-width: 600px) {
+  .festival-print-word-grid-list { grid-template-columns: 1fr; }
+}

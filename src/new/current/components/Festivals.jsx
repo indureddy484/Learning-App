@@ -14,12 +14,10 @@ function Festivals({ onBack }) {
   const [selectedCategory, setSelectedCategory] = useState(
     "Family Celebrations"
   );
+
   const [selectedCelebration, setSelectedCelebration] = useState(null);
   const [isMuted, setIsMuted] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
-
-  // Image paths are stored WITHOUT extensions.
-  // The component tries JPG first, then PNG automatically.
 
   const celebrationData = {
     "Family Celebrations": [
@@ -110,19 +108,27 @@ function Festivals({ onBack }) {
     ],
   };
 
-  // Change selected category
+  // =========================================
+  // CATEGORY CHANGE
+  // =========================================
+
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
     setSelectedCelebration(null);
   };
 
-  // Open selected celebration video
+  // =========================================
+  // CELEBRATION CLICK
+  // =========================================
+
   const handleCelebrationClick = (celebration) => {
     setSelectedCelebration(celebration);
   };
 
-  // Try JPG first. If unavailable, try PNG.
-  // If both are unavailable, hide the image.
+  // =========================================
+  // IMAGE ERROR HANDLING
+  // =========================================
+
   const handleImageError = (event) => {
     const image = event.currentTarget;
 
@@ -134,30 +140,40 @@ function Festivals({ onBack }) {
     }
   };
 
-  // Open Festivals Quiz
+  // =========================================
+  // OPEN QUIZ
+  // =========================================
+
   const handleOpenQuiz = () => {
     setSelectedCelebration(null);
     setShowQuiz(true);
   };
 
-  // Return from Quiz to Festivals
+  // =========================================
+  // CLOSE QUIZ
+  // =========================================
+
   const handleCloseQuiz = () => {
     setShowQuiz(false);
   };
 
-  // Show Festivals Quiz separately
+  // =========================================
+  // SHOW QUIZ
+  // =========================================
+
   if (showQuiz) {
-    return (
-      <FestivalsQuiz onBack={handleCloseQuiz} />
-    );
+    return <FestivalsQuiz onBack={handleCloseQuiz} />;
   }
+
+  // =========================================
+  // MAIN FESTIVALS SCREEN
+  // =========================================
 
   return (
     <div className="festivals-layout">
 
-      {/* =========================
-          HEADER
-      ========================= */}
+      {/* HEADER */}
+
       <div className="festivals-header">
 
         <button
@@ -172,10 +188,13 @@ function Festivals({ onBack }) {
 
         <div className="festivals-header-actions">
 
-          {/* MUTE / UNMUTE BUTTON */}
+          {/* GLOBAL MUTE BUTTON */}
+
           <button
             className="festivals-global-mute-button"
-            onClick={() => setIsMuted((previous) => !previous)}
+            onClick={() =>
+              setIsMuted((previous) => !previous)
+            }
             type="button"
             aria-label={
               isMuted
@@ -188,6 +207,7 @@ function Festivals({ onBack }) {
           </button>
 
           {/* FESTIVALS QUIZ BUTTON */}
+
           <button
             className="festivals-quiz-button"
             onClick={handleOpenQuiz}
@@ -199,14 +219,12 @@ function Festivals({ onBack }) {
         </div>
       </div>
 
-      {/* =========================
-          MAIN CONTENT
-      ========================= */}
+      {/* MAIN CONTENT */}
+
       <div className="festivals-main">
 
-        {/* =========================
-            LEFT SIDEBAR
-        ========================= */}
+        {/* LEFT SIDEBAR */}
+
         <div className="festivals-sidebar">
 
           <h2 className="festivals-sidebar-title">
@@ -221,7 +239,9 @@ function Festivals({ onBack }) {
                 className={`festivals-category-button ${
                   selectedCategory === category ? "active" : ""
                 }`}
-                onClick={() => handleCategoryChange(category)}
+                onClick={() =>
+                  handleCategoryChange(category)
+                }
                 type="button"
                 aria-pressed={selectedCategory === category}
               >
@@ -233,16 +253,14 @@ function Festivals({ onBack }) {
           </div>
         </div>
 
-        {/* =========================
-            RIGHT CONTENT
-        ========================= */}
+        {/* RIGHT CONTENT */}
+
         <div className="festivals-content">
 
           <h2>{selectedCategory}</h2>
 
-          {/* =========================
-              VIDEO PLAYER
-          ========================= */}
+          {/* VIDEO PLAYER */}
+
           {selectedCelebration && (
             <div className="festival-video-section">
 
@@ -271,14 +289,13 @@ function Festivals({ onBack }) {
                 />
 
                 Your browser does not support video playback.
-              </video>
 
+              </video>
             </div>
           )}
 
-          {/* =========================
-              CELEBRATION CARDS
-          ========================= */}
+          {/* CELEBRATION CARDS */}
+
           {!selectedCelebration && (
             <div className="festivals-grid">
 
@@ -298,6 +315,7 @@ function Festivals({ onBack }) {
                         event.key === " "
                       ) {
                         event.preventDefault();
+
                         handleCelebrationClick(celebration);
                       }
                     }}
@@ -329,6 +347,7 @@ function Festivals({ onBack }) {
 
         </div>
       </div>
+
     </div>
   );
 }

@@ -404,3 +404,52 @@
     min-height: 200px;
   }
 }
+
+/* =========================================
+   PRINT PRACTICE QUESTIONS BUTTON
+========================================= */
+
+.festivals-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.festivals-print-button {
+  min-height: 40px;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #fff;
+  background: linear-gradient(135deg, #258b78, #176b65);
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(23, 107, 101, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.festivals-print-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(23, 107, 101, 0.25);
+}
+
+@media (max-width: 900px) {
+  .festivals-header-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .festivals-print-button {
+    padding: 9px 11px;
+    font-size: 11px;
+  }
+}
