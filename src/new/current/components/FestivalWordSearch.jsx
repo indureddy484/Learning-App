@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useRef, useEffect } from "react";
 import "./FestivalWordSearch.css";
 
 // =========================================
@@ -25,6 +25,44 @@ const DIRECTIONS = [
 
 const normalizeWord = (word) =>
   String(word).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+// =========================================
+// REMOVE DATE, YEAR AND EID QUESTIONS
+// =========================================
+
+const isExcludedQuestion = (item) => {
+  const question = String(item.question || "").toLowerCase();
+  const answer = String(item.answer || "").toLowerCase();
+
+  const combinedText = `${question} ${answer}`;
+
+  const excludedPatterns = [
+    // Years
+    /\b(?:19|20)\d{2}\b/,
+
+    // Dates: 26 January, 15th August, etc.
+    /\b\d{1,2}(?:st|nd|rd|th)?\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\b/i,
+
+    // Dates: January 26, August 15th, etc.
+    /\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(?:st|nd|rd|th)?\b/i,
+
+    // Date and year related questions
+    /\b(when|which date|what date|in which year|which year|how many years)\b/i,
+
+    // Questions about calendar dates
+    /\b(date|year|month|calendar)\b/i,
+
+    // Eid question
+    /\beid\b/i,
+
+    // Specific calendar days
+    /\b(republic day|independence day|teachers day|teacher's day|gandhi jayanti|children's day)\b/i,
+  ];
+
+  return excludedPatterns.some((pattern) =>
+    pattern.test(combinedText)
+  );
+};
 
 // =========================================
 // SHUFFLE ARRAY
@@ -59,6 +97,15 @@ const playSound = (soundPath) => {
 
 const generatePuzzle = (answer) => {
   const word = normalizeWord(answer);
+
+  if (!word) {
+    return {
+      grid: [["A"]],
+      wordCells: [],
+      size: 1,
+    };
+  }
+
   const size = Math.max(10, word.length + 2);
 
   const grid = Array.from({ length: size }, () =>
@@ -113,6 +160,7 @@ const generatePuzzle = (answer) => {
   }
 
   // Safe fallback: horizontal placement
+
   if (!placed) {
     for (let i = 0; i < word.length; i++) {
       grid[0][i] = word[i];
@@ -125,6 +173,7 @@ const generatePuzzle = (answer) => {
   }
 
   // Fill remaining cells with random letters
+
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
   const completedGrid = grid.map((row) =>
@@ -178,16 +227,30 @@ const getSelectionCells = (start, end) => {
 // =========================================
 
 function FestivalWordSearch({ questions = [], onBack }) {
+
+  // Filter unwanted questions
+  const activeQuestions = useMemo(
+    () => questions.filter((item) => !isExcludedQuestion(item)),
+    [questions]
+  );
+
   const [shuffledQuestions, setShuffledQuestions] = useState(() =>
-    shuffleArray(questions)
+    shuffleArray(activeQuestions)
   );
 
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
+
   const [startCell, setStartCell] = useState(null);
   const [endCell, setEndCell] = useState(null);
+
   const [isDragging, setIsDragging] = useState(false);
   const [isFound, setIsFound] = useState(false);
+
+  // Mentor hint state
+  const [isHintVisible, setIsHintVisible] = useState(false);
+  const hintTimerRef = useRef(null);
+
   const [feedback, setFeedback] = useState("");
   const [showResult, setShowResult] = useState(false);
 
@@ -199,14 +262,26 @@ function FestivalWordSearch({ questions = [], onBack }) {
   }, [question]);
 
   // =========================================
+  // CLEAN UP HINT TIMER
+  // =========================================
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current) {
+        clearTimeout(hintTimerRef.current);
+      }
+    };
+  }, []);
+
+  // =========================================
   // NO QUESTIONS AVAILABLE
   // =========================================
 
-  if (!questions.length) {
+  if (!activeQuestions.length) {
     return (
       <div className="festivals-quiz-container">
         <div className="quiz-card">
-          <h2>No questions available.</h2>
+          <h2>No suitable word-search questions available.</h2>
 
           <button
             className="quiz-back-button"
@@ -235,16 +310,52 @@ function FestivalWordSearch({ questions = [], onBack }) {
   );
 
   // =========================================
+  // RESET HINT
+  // =========================================
+
+  const resetHint = () => {
+    if (hintTimerRef.current) {
+      clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+
+    setIsHintVisible(false);
+  };
+
+  // =========================================
+  // MOVE TO NEXT QUESTION
+  // =========================================
+
+  const moveToNextQuestion = () => {
+    resetHint();
+
+    if (currentQuestion === shuffledQuestions.length - 1) {
+      setShowResult(true);
+    } else {
+      setCurrentQuestion((previous) => previous + 1);
+
+      setStartCell(null);
+      setEndCell(null);
+
+      setIsDragging(false);
+      setIsFound(false);
+
+      setFeedback("");
+    }
+  };
+
+  // =========================================
   // START DRAGGING
   // =========================================
 
   const startDragging = (event, row, col) => {
-    if (isFound || showResult) return;
+    if (isFound || isHintVisible || showResult) return;
 
     event.preventDefault();
 
     setStartCell({ row, col });
     setEndCell({ row, col });
+
     setIsDragging(true);
     setFeedback("");
   };
@@ -254,7 +365,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
   // =========================================
 
   const moveSelection = (row, col) => {
-    if (!isDragging || isFound) return;
+    if (!isDragging || isFound || isHintVisible) return;
 
     setEndCell({ row, col });
   };
@@ -264,7 +375,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
   // =========================================
 
   const finishSelection = (row, col) => {
-    if (!isDragging || isFound) return;
+    if (!isDragging || isFound || isHintVisible) return;
 
     const end = { row, col };
     const cells = getSelectionCells(startCell, end);
@@ -272,7 +383,6 @@ function FestivalWordSearch({ questions = [], onBack }) {
     setIsDragging(false);
     setEndCell(end);
 
-    // Invalid selection
     if (!cells.length) {
       setFeedback("Select the letters in a straight line!");
 
@@ -290,13 +400,11 @@ function FestivalWordSearch({ questions = [], onBack }) {
 
     const correctWord = normalizeWord(question.answer);
 
-    // =====================================
-    // CORRECT ANSWER
-    // Reverse selection is NOT accepted
-    // =====================================
+    // Correct answer
 
     if (selectedWord === correctWord) {
       setIsFound(true);
+
       setScore((previous) => previous + 1);
 
       setFeedback("Excellent! You found the correct word!");
@@ -304,23 +412,11 @@ function FestivalWordSearch({ questions = [], onBack }) {
       playSound(sounds.veryGood);
 
       setTimeout(() => {
-        if (currentQuestion === shuffledQuestions.length - 1) {
-          setShowResult(true);
-        } else {
-          setCurrentQuestion((previous) => previous + 1);
-
-          setStartCell(null);
-          setEndCell(null);
-
-          setIsFound(false);
-          setFeedback("");
-        }
+        moveToNextQuestion();
       }, 1600);
     }
 
-    // =====================================
-    // WRONG ANSWER
-    // =====================================
+    // Wrong answer
 
     else {
       setFeedback("Try again! Find the correct word.");
@@ -332,6 +428,49 @@ function FestivalWordSearch({ questions = [], onBack }) {
         setEndCell(null);
       }, 500);
     }
+  };
+
+  // =========================================
+  // MENTOR HINT BUTTON
+  // =========================================
+
+  const handleHint = () => {
+    if (isFound || showResult) return;
+
+    // Hide immediately if already visible
+
+    if (isHintVisible) {
+      resetHint();
+
+      setFeedback(
+        "Look carefully and drag across the hidden word!"
+      );
+
+      return;
+    }
+
+    // Show answer temporarily
+
+    setIsHintVisible(true);
+
+    setIsDragging(false);
+    setStartCell(null);
+    setEndCell(null);
+
+    setFeedback(
+      `Mentor Hint: The answer is ${normalizeWord(question.answer)}.`
+    );
+
+    // Automatically hide after 3 seconds
+
+    hintTimerRef.current = setTimeout(() => {
+      setIsHintVisible(false);
+      hintTimerRef.current = null;
+
+      setFeedback(
+        "Look carefully and drag across the hidden word!"
+      );
+    }, 3000);
   };
 
   // =========================================
@@ -349,7 +488,9 @@ function FestivalWordSearch({ questions = [], onBack }) {
   // =========================================
 
   const handlePlayAgain = () => {
-    setShuffledQuestions(shuffleArray(questions));
+    resetHint();
+
+    setShuffledQuestions(shuffleArray(activeQuestions));
 
     setCurrentQuestion(0);
     setScore(0);
@@ -376,6 +517,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
     return (
       <div className="festivals-quiz-container">
         <div className="quiz-result-card word-search-result">
+
           <h1>Word Search Completed!</h1>
 
           <div className="word-search-result-icon">
@@ -413,6 +555,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
           >
             ← Choose Level
           </button>
+
         </div>
       </div>
     );
@@ -453,6 +596,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
         {/* PROGRESS BAR */}
 
         <div className="quiz-progress-section">
+
           <div className="quiz-progress-info">
             <span>
               Question {currentQuestion + 1} of{" "}
@@ -468,6 +612,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
               style={{ width: `${progress}%` }}
             />
           </div>
+
         </div>
 
         {/* QUESTION */}
@@ -481,6 +626,21 @@ function FestivalWordSearch({ questions = [], onBack }) {
           </p>
         </div>
 
+        {/* MENTOR HINT BUTTON */}
+
+        <button
+          type="button"
+          className={`word-search-hint-button ${
+            isHintVisible ? "hint-active" : ""
+          }`}
+          onClick={handleHint}
+          disabled={isFound}
+        >
+          {isHintVisible
+            ? "🙈 Hide Hint"
+            : "💡 Show Hint"}
+        </button>
+
         {/* ANSWER AREA */}
 
         <div className="word-search-answer">
@@ -488,7 +648,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
             .split("")
             .map((letter, index) => (
               <span key={index}>
-                {isFound ? letter : ""}
+                {isFound || isHintVisible ? letter : ""}
               </span>
             ))}
         </div>
@@ -502,7 +662,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
           }}
           onPointerCancel={cancelSelection}
           onPointerLeave={() => {
-            // Keep the current selection until the pointer is released.
+            // Keep the current selection until pointer release
           }}
         >
           {puzzle.grid.map((row, rowIndex) =>
@@ -512,7 +672,8 @@ function FestivalWordSearch({ questions = [], onBack }) {
               const isSelected = selectedKeys.has(key);
 
               const isCorrect =
-                isFound && correctKeys.has(key);
+                (isFound || isHintVisible) &&
+                correctKeys.has(key);
 
               return (
                 <button
@@ -537,7 +698,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
                   onContextMenu={(event) =>
                     event.preventDefault()
                   }
-                  disabled={isFound}
+                  disabled={isFound || isHintVisible}
                   aria-label={`Row ${rowIndex + 1}, column ${
                     colIndex + 1
                   }, letter ${letter}`}

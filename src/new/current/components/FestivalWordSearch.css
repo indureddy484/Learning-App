@@ -176,3 +176,99 @@
     font-size: 15px;
   }
 }
+
+/* =========================================
+   WORD SEARCH HINT BUTTON
+========================================= */
+
+.word-search-hint-button {
+  background: #fff3cd;
+  color: #856404;
+  border: 2px solid #ffc107;
+  border-radius: 10px;
+  padding: 10px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 12px auto;
+  display: block;
+  transition: 0.2s ease;
+}
+
+.word-search-hint-button:hover:not(:disabled) {
+  background: #ffe69c;
+  transform: scale(1.03);
+}
+
+.word-search-hint-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   MENTOR HINT BUTTON
+========================================= */
+
+.word-search-hint-button {
+  background: #fff3cd;
+  color: #856404;
+  border: 2px solid #ffc107;
+  border-radius: 10px;
+  padding: 10px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 12px auto;
+  display: block;
+  transition: 0.2s ease;
+}
+
+.word-search-hint-button:hover:not(:disabled) {
+  background: #ffe69c;
+  transform: scale(1.03);
+}
+
+.word-search-hint-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.word-search-hint-button.hint-active {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #10b981;
+}
+
+/* =========================================
+   MENTOR HINT BUTTON
+========================================= */
+
+.word-search-hint-button {
+  background: #fff3cd;
+  color: #856404;
+  border: 2px solid #ffc107;
+  border-radius: 10px;
+  padding: 10px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 12px auto;
+  display: block;
+  transition: 0.2s ease;
+}
+
+.word-search-hint-button:hover:not(:disabled) {
+  background: #ffe69c;
+  transform: scale(1.03);
+}
+
+.word-search-hint-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.word-search-hint-button.hint-active {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #10b981;
+}
