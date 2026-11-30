@@ -324,7 +324,14 @@ function NewHome({ onBack }) {
         <h1>Calendar</h1>
         <p className="number-sense-subtitle">Choose an activity</p>
 
-        <div className="game-tabs">
+        <div
+          className="game-tabs calendar-game-tabs"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+            gap: "16px",
+          }}
+        >
           <button
             className="game-card"
             onClick={() => setSelectedCalendarActivity("play")}
@@ -351,6 +358,27 @@ function NewHome({ onBack }) {
           >
             <div className="game-icon">🗓️ 🕒</div>
             <span>Play with Day and Clock</span>
+          </button>
+
+          {/* NEW: DAY, WEEK, MONTH AND DATE BUTTONS */}
+          <button className="game-card" type="button">
+            <div className="game-icon">☀️</div>
+            <span>Day</span>
+          </button>
+
+          <button className="game-card" type="button">
+            <div className="game-icon">📆</div>
+            <span>Week</span>
+          </button>
+
+          <button className="game-card" type="button">
+            <div className="game-icon">🗓️</div>
+            <span>Month</span>
+          </button>
+
+          <button className="game-card" type="button">
+            <div className="game-icon">📅</div>
+            <span>Date</span>
           </button>
         </div>
       </div>
