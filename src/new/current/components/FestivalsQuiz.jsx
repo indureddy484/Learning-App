@@ -795,7 +795,7 @@ function FestivalsQuiz({ onBack }) {
             {/* LEVEL 3 CARD */}
             <button
               className="quiz-level-card level-three-card"
-              onClick={() => setSelectedLevel(3)}
+              // onClick={() => setSelectedLevel(3)}
               type="button"
             >
               <span className="quiz-level-number">LEVEL 3</span>

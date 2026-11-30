@@ -13,17 +13,14 @@ const sounds = {
 
 // =========================================
 // DIRECTIONS
+// Only readable directions are allowed
 // =========================================
 
 const DIRECTIONS = [
-  [0, 1],
-  [0, -1],
-  [1, 0],
-  [-1, 0],
-  [1, 1],
-  [-1, -1],
-  [1, -1],
-  [-1, 1],
+  [0, 1],   // Left to right
+  [1, 0],   // Top to bottom
+  [1, 1],   // Diagonal top-left to bottom-right
+  [1, -1],  // Diagonal top-right to bottom-left
 ];
 
 const normalizeWord = (word) =>
@@ -115,7 +112,7 @@ const generatePuzzle = (answer) => {
     }
   }
 
-  // Safe fallback: horizontal placement.
+  // Safe fallback: horizontal placement
   if (!placed) {
     for (let i = 0; i < word.length; i++) {
       grid[0][i] = word[i];
@@ -127,6 +124,7 @@ const generatePuzzle = (answer) => {
     }));
   }
 
+  // Fill remaining cells with random letters
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
   const completedGrid = grid.map((row) =>
@@ -278,7 +276,6 @@ function FestivalWordSearch({ questions = [], onBack }) {
     if (!cells.length) {
       setFeedback("Select the letters in a straight line!");
 
-      // WRONG SOUND
       playSound(sounds.tryAgain);
 
       setStartCell(null);
@@ -292,22 +289,18 @@ function FestivalWordSearch({ questions = [], onBack }) {
       .join("");
 
     const correctWord = normalizeWord(question.answer);
-    const reversedWord = selectedWord.split("").reverse().join("");
 
     // =====================================
     // CORRECT ANSWER
+    // Reverse selection is NOT accepted
     // =====================================
 
-    if (
-      selectedWord === correctWord ||
-      reversedWord === correctWord
-    ) {
+    if (selectedWord === correctWord) {
       setIsFound(true);
       setScore((previous) => previous + 1);
 
       setFeedback("Excellent! You found the correct word!");
 
-      // CORRECT SOUND
       playSound(sounds.veryGood);
 
       setTimeout(() => {
@@ -332,7 +325,6 @@ function FestivalWordSearch({ questions = [], onBack }) {
     else {
       setFeedback("Try again! Find the correct word.");
 
-      // WRONG SOUND
       playSound(sounds.tryAgain);
 
       setTimeout(() => {
