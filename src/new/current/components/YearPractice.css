@@ -1,0 +1,247 @@
+
+.year-practice-page {
+  min-height: 100vh;
+  padding: 25px 20px 55px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #eef6ff, #f8f5ff);
+  color: #244879;
+  font-family: inherit;
+}
+
+.year-back-button {
+  border: 0;
+  background: #3974b9;
+  color: #fff;
+  padding: 11px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-bottom: 18px;
+}
+
+.year-setup-card,
+.year-question-card {
+  width: 100%;
+  max-width: 900px;
+  margin: 12px auto;
+  padding: 34px 48px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(36, 72, 121, 0.09);
+  text-align: center;
+}
+
+.year-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.year-eyebrow {
+  color: #3974b9;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.year-setup-card h1 {
+  font-family: Georgia, serif;
+  font-size: 34px;
+  margin: 10px 0;
+  color: #244879;
+}
+
+.year-setup-card > p {
+  color: #687b94;
+  margin-bottom: 28px;
+}
+
+.year-select-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  text-align: left;
+  margin: 25px auto;
+  max-width: 650px;
+}
+
+.year-select-grid label {
+  font-weight: 800;
+  color: #244879;
+}
+
+.year-select-grid select {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  padding: 13px;
+  border: 2px solid #c8ddf4;
+  border-radius: 12px;
+  background: #f7fbff;
+  color: #244879;
+  font-size: 15px;
+}
+
+.year-level-hint {
+  max-width: 620px;
+  margin: 0 auto 12px;
+  padding: 13px;
+  border-radius: 12px;
+  background: #f0f6ff;
+  color: #55708e;
+  font-weight: 600;
+}
+
+.year-primary-button,
+.year-quiz-button {
+  border: 0;
+  border-radius: 13px;
+  padding: 15px 22px;
+  background: #3974b9;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.year-primary-button {
+  width: 100%;
+  max-width: 500px;
+  margin-top: 12px;
+}
+
+.year-practice-header {
+  max-width: 1100px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.year-practice-header h2 {
+  font-family: Georgia, serif;
+  text-align: center;
+}
+
+.year-score {
+  font-weight: 900;
+  background: #e8f1fc;
+  padding: 11px 16px;
+  border-radius: 12px;
+}
+
+.year-quiz-area {
+  text-align: center;
+  margin: 8px auto 18px;
+}
+
+.year-quiz-button {
+  background: #238052;
+}
+
+.year-question-number {
+  color: #3974b9;
+  font-weight: 900;
+  text-align: left;
+}
+
+.year-question-card h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(23px, 3vw, 32px);
+  line-height: 1.5;
+  margin: 24px 0;
+}
+
+.year-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.year-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 12px;
+  border: 2px solid #c3d8ef;
+  border-radius: 14px;
+  background: #fff;
+  color: #315f94;
+  font-size: 19px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.year-option-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #eaf3fc;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.year-option.year-correct {
+  border-color: #36a66e;
+  background: #e8f7ee;
+  color: #238052;
+}
+
+.year-option.year-wrong {
+  border-color: #d96b6b;
+  background: #fff0f0;
+  color: #bd4545;
+}
+
+.year-feedback {
+  margin-top: 20px;
+  padding: 13px;
+  border-radius: 12px;
+  font-weight: 900;
+}
+
+.year-feedback-correct {
+  background: #e8f7ee;
+  color: #238052;
+}
+
+.year-feedback-wrong {
+  background: #fff0f0;
+  color: #bd4545;
+}
+
+@media (max-width: 650px) {
+  .year-setup-card,
+  .year-question-card {
+    padding: 24px 16px;
+  }
+
+  .year-select-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .year-practice-header {
+    flex-wrap: wrap;
+  }
+
+  .year-practice-header h2 {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .year-options {
+    grid-template-columns: 1fr;
+  }
+
+  .year-practice-page {
+    padding: 15px 12px 35px;
+  }
+}

@@ -1,0 +1,447 @@
+.day-practice-page {
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 32px 5%;
+  background: #f7f3fa;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #452d78;
+}
+
+.day-practice-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.day-back-button {
+  margin-top: 18px;
+  padding: 13px 25px;
+  border: none;
+  border-radius: 14px;
+  background: #7546bd;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s ease;
+}
+
+.day-back-button:hover {
+  background: #6035a4;
+  transform: translateY(-2px);
+}
+
+.day-heading {
+  padding-top: 0;
+}
+
+.day-eyebrow {
+  color: #7950b5;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.day-heading h1 {
+  margin: 5px 0 4px;
+  color: #173c5c;
+  font-size: clamp(30px, 3vw, 45px);
+  font-weight: 700;
+}
+
+.day-heading p {
+  margin: 0;
+  color: #77718a;
+  font-size: 16px;
+}
+
+/* LANGUAGE BUTTONS - TOP MIDDLE */
+
+.day-language-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 28px auto 34px;
+}
+
+.day-language-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 7px;
+  border: 1px solid #e3d8f4;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 15px rgba(79, 47, 128, 0.06);
+}
+
+.day-language-button {
+  min-width: 130px;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: #65449d;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.day-language-button:hover {
+  background: #f0e8fa;
+}
+
+.day-language-button.active {
+  background: #7546bd;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(117, 70, 189, 0.2);
+}
+
+/* PRACTICE CARD */
+
+.day-practice-card {
+  width: min(100%, 1020px);
+  margin: 0 auto;
+  padding: 38px 5%;
+  box-sizing: border-box;
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow: 0 15px 45px rgba(65, 42, 89, 0.07);
+}
+
+/* CARD TOP */
+
+.day-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 38px;
+  color: #513783;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.day-score {
+  color: #7950b5;
+}
+
+/* QUESTION BOX */
+
+.day-question-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 140px;
+  padding: 25px 35px;
+  box-sizing: border-box;
+  border: 2px solid #e5dcf5;
+  border-radius: 25px;
+  background: #f7f3fc;
+  text-align: center;
+}
+
+.day-question-box h2 {
+  margin: 0;
+  color: #493080;
+  font-size: clamp(23px, 2.4vw, 34px);
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+.day-question-box p {
+  margin: 10px 0 0;
+  color: #77718a;
+  font-size: 17px;
+}
+
+/* INSTRUCTION */
+
+.day-instruction {
+  margin: 25px 0 17px;
+  color: #77718a;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* FOUR OPTIONS */
+
+.day-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.day-option {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  min-height: 78px;
+  padding: 14px 20px;
+  border: 2px solid #d5c5ee;
+  border-radius: 15px;
+  background: #ffffff;
+  color: #513783;
+  font-family: inherit;
+  font-size: 23px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.day-option:hover:not(:disabled) {
+  border-color: #865bc5;
+  background: #f8f4fd;
+  transform: translateY(-2px);
+}
+
+.day-option:disabled {
+  cursor: default;
+}
+
+.day-option-letter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f0e9f8;
+  color: #593b91;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.day-option-text {
+  text-align: center;
+}
+
+/* CORRECT AND WRONG STATES */
+
+.day-option.correct-option {
+  border-color: #36a66b;
+  background: #effaf3;
+  color: #21834f;
+}
+
+.day-option.correct-option .day-option-letter {
+  background: #d5f2df;
+  color: #21834f;
+}
+
+.day-option.wrong-option {
+  border-color: #e16b6b;
+  background: #fff2f2;
+  color: #c13c3c;
+}
+
+.day-option.wrong-option .day-option-letter {
+  background: #ffe0e0;
+  color: #c13c3c;
+}
+
+/* FEEDBACK */
+
+.day-feedback {
+  min-height: 30px;
+  margin: 20px 0 12px;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.feedback-correct {
+  color: #21834f;
+}
+
+.feedback-wrong {
+  color: #d04444;
+}
+
+/* CHANGE LANGUAGE BUTTON */
+
+.day-exit-button {
+  display: block;
+  width: min(100%, 430px);
+  min-height: 65px;
+  margin: 15px auto 0;
+  border: none;
+  border-radius: 14px;
+  background: #f0e8fa;
+  color: #5c3a99;
+  font-family: Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.day-exit-button:hover:not(:disabled) {
+  background: #e4d6f5;
+}
+
+.day-exit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* LANGUAGE SELECTION CARD */
+
+.day-language-card {
+  text-align: center;
+}
+
+.day-language-card .day-card-top {
+  justify-content: center;
+}
+
+.day-language-card .day-question-box {
+  flex-direction: column;
+}
+
+/* QUIZ BUTTON IN PRACTICE HEADER */
+
+.day-quiz-open-button {
+  margin-left: auto;
+  align-self: center;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #8050cb, #673bb0);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 15px rgba(103, 59, 176, 0.2);
+  transition: 0.2s ease;
+}
+
+.day-quiz-open-button:hover {
+  background: linear-gradient(135deg, #7042bd, #59309e);
+  transform: translateY(-2px);
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+  .day-practice-page {
+    padding: 22px 4%;
+  }
+
+  .day-practice-header {
+    gap: 13px;
+  }
+
+  .day-back-button {
+    margin-top: 12px;
+    padding: 11px 15px;
+    font-size: 13px;
+  }
+
+  .day-heading h1 {
+    font-size: 28px;
+  }
+
+  .day-heading p {
+    font-size: 13px;
+  }
+
+  .day-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  .day-language-wrapper {
+    margin: 25px auto;
+  }
+
+  .day-practice-card {
+    padding: 25px 5%;
+    border-radius: 20px;
+  }
+
+  .day-card-top {
+    margin-bottom: 25px;
+    font-size: 14px;
+  }
+
+  .day-question-box {
+    min-height: 120px;
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  .day-question-box h2 {
+    font-size: 23px;
+  }
+
+  .day-instruction {
+    font-size: 16px;
+  }
+
+  .day-option {
+    min-height: 65px;
+    gap: 10px;
+    padding: 10px;
+    font-size: 18px;
+  }
+
+  .day-option-letter {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .day-exit-button {
+    min-height: 55px;
+    font-size: 16px;
+  }
+
+  .day-quiz-open-button {
+    padding: 11px 15px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .day-practice-header {
+    flex-wrap: wrap;
+  }
+
+  .day-heading {
+    flex: 1;
+  }
+
+  .day-language-button {
+    min-width: 105px;
+    padding: 11px 18px;
+    font-size: 14px;
+  }
+
+  .day-options-grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .day-option {
+    min-height: 58px;
+    font-size: 18px;
+  }
+
+  .day-question-box h2 {
+    font-size: 20px;
+  }
+}

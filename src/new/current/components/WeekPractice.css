@@ -1,0 +1,263 @@
+
+.week-practice-page {
+  min-height: 100vh;
+  padding: 25px;
+  background: #f5f7fb;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.week-practice-header {
+  max-width: 1000px;
+  margin: 0 auto 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.week-practice-header h2 {
+  color: #263653;
+  text-align: center;
+  font-size: 25px;
+}
+
+.week-back-button {
+  border: none;
+  background: #e5eaf5;
+  color: #263653;
+  padding: 11px 18px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.week-back-button:hover {
+  background: #d7e0f2;
+}
+
+.week-score {
+  background: #e4f5e9;
+  color: #237443;
+  padding: 11px 18px;
+  border-radius: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* LANGUAGE SELECTION */
+
+.week-language-card {
+  max-width: 750px;
+  margin: 55px auto;
+  padding: 35px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+  text-align: center;
+}
+
+.week-language-card h1 {
+  color: #263653;
+  font-size: 30px;
+}
+
+.week-language-card p {
+  color: #68758a;
+  font-size: 16px;
+}
+
+.week-language-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.week-language-buttons button {
+  border: none;
+  background: #526fe5;
+  color: white;
+  padding: 14px 35px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.week-language-buttons button:hover {
+  background: #3f5dcc;
+}
+
+/* QUIZ BUTTON AT TOP */
+
+.week-practice-quiz-area {
+  max-width: 1000px;
+  margin: 0 auto 22px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.week-practice-quiz-button {
+  border: none;
+  background: #7046bd;
+  color: #ffffff;
+  padding: 13px 24px;
+  border-radius: 11px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(112, 70, 189, 0.15);
+  transition: 0.2s ease;
+}
+
+.week-practice-quiz-button:hover {
+  background: #59349f;
+  transform: translateY(-2px);
+}
+
+/* QUESTION CARD */
+
+.week-question-card {
+  max-width: 750px;
+  margin: 0 auto 55px;
+  padding: 35px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+  text-align: center;
+}
+
+.week-question-number {
+  color: #64748b;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.week-question-card h2 {
+  color: #263653;
+  font-size: 27px;
+  margin-bottom: 30px;
+}
+
+/* OPTIONS */
+
+.week-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.week-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 65px;
+  padding: 14px 18px;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+  color: #263653;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.week-option:not(:disabled):hover {
+  border-color: #526fe5;
+  background: #f4f6ff;
+}
+
+.week-option:disabled {
+  cursor: default;
+}
+
+.week-option-letter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #edf0f7;
+  color: #526fe5;
+  font-size: 15px;
+}
+
+.week-correct {
+  border-color: #31a66a;
+  background: #e9f8ef;
+  color: #237443;
+}
+
+.week-correct .week-option-letter {
+  background: #31a66a;
+  color: white;
+}
+
+/* FEEDBACK */
+
+.week-feedback {
+  margin-top: 25px;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.week-feedback-correct {
+  background: #e9f8ef;
+  color: #237443;
+}
+
+.week-feedback-wrong {
+  background: #fff0f0;
+  color: #bd3333;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .week-practice-page {
+    padding: 15px;
+  }
+
+  .week-practice-header {
+    flex-wrap: wrap;
+  }
+
+  .week-practice-header h2 {
+    order: 3;
+    width: 100%;
+  }
+
+  .week-practice-quiz-area {
+    justify-content: center;
+  }
+
+  .week-practice-quiz-button {
+    width: 100%;
+  }
+
+  .week-question-card,
+  .week-language-card {
+    padding: 22px;
+    margin: 25px auto;
+  }
+
+  .week-options {
+    grid-template-columns: 1fr;
+  }
+
+  .week-question-card h2 {
+    font-size: 22px;
+  }
+
+  .week-language-buttons {
+    flex-direction: column;
+  }
+}

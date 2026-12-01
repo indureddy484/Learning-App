@@ -18,6 +18,13 @@ import MixedLevel from "../components/MixedLevel";
 import LevelScreen from "../components/LevelScreen";
 import InteractiveCalendar from "../components/InteractiveCalendar";
 import PlayDayClock from "../components/PlayDayClock";
+import DayPractice from "../components/DayPractice";
+import WeekPractice from "../components/WeekPractice";
+import WeekQuiz from "../components/WeekQuiz";
+import MonthPractice from "../components/MonthPractice";
+import MonthQuiz from "../components/MonthQuiz";
+import YearPractice from "../components/YearPractice";
+import YearQuiz from "../components/YearQuiz";
 
 import MoneyLevel1 from "../components/MoneyLevel1";
 import MoneyLevel2 from "../components/MoneyLevel2";
@@ -73,6 +80,20 @@ function NewHome({ onBack }) {
   // Calendar navigation
   const [selectedCalendarActivity, setSelectedCalendarActivity] =
     useState(null);
+
+  const [weekQuizLanguage, setWeekQuizLanguage] = useState("en");
+
+  // Month quiz configuration
+  const [monthQuizConfig, setMonthQuizConfig] = useState({
+    level: "1",
+    language: "en",
+  });
+
+  // Year quiz configuration
+  const [yearQuizConfig, setYearQuizConfig] = useState({
+    level: "1",
+    language: "en",
+  });
 
   // English navigation
   const [selectedEnglishTopic, setSelectedEnglishTopic] = useState(null);
@@ -350,7 +371,7 @@ function NewHome({ onBack }) {
             <span>Calendar Levels</span>
           </button>
 
-          {/* NEW: PLAY WITH DAY AND CLOCK */}
+          {/* PLAY WITH DAY AND CLOCK */}
           <button
             className="game-card"
             onClick={() => setSelectedCalendarActivity("dayClock")}
@@ -360,25 +381,50 @@ function NewHome({ onBack }) {
             <span>Play with Day and Clock</span>
           </button>
 
-          {/* NEW: DAY, WEEK, MONTH AND DATE BUTTONS */}
-          <button className="game-card" type="button">
+          {/* DAY PRACTICE */}
+          <button
+            className="game-card"
+            onClick={() => setSelectedCalendarActivity("dayPractice")}
+            type="button"
+          >
             <div className="game-icon">☀️</div>
             <span>Day</span>
           </button>
 
-          <button className="game-card" type="button">
+          {/* WEEK PRACTICE */}
+          <button
+            className="game-card"
+            onClick={() => setSelectedCalendarActivity("weekPractice")}
+            type="button"
+          >
             <div className="game-icon">📆</div>
             <span>Week</span>
           </button>
 
-          <button className="game-card" type="button">
+          {/* MONTH PRACTICE */}
+          <button
+            className="game-card"
+            onClick={() => setSelectedCalendarActivity("monthPractice")}
+            type="button"
+          >
             <div className="game-icon">🗓️</div>
             <span>Month</span>
           </button>
 
+          {/* DATE - NOT IMPLEMENTED YET */}
           <button className="game-card" type="button">
             <div className="game-icon">📅</div>
             <span>Date</span>
+          </button>
+
+          {/* YEAR PRACTICE */}
+          <button
+            className="game-card"
+            onClick={() => setSelectedCalendarActivity("yearPractice")}
+            type="button"
+          >
+            <div className="game-icon">🗓️</div>
+            <span>Year</span>
           </button>
         </div>
       </div>
@@ -396,6 +442,128 @@ function NewHome({ onBack }) {
     return (
       <InteractiveCalendar
         onBack={() => setSelectedCalendarActivity(null)}
+      />
+    );
+  }
+
+  /* =========================================
+     CALENDAR - DAY PRACTICE
+  ========================================= */
+
+  if (
+    selectedMathsGame === "levels" &&
+    selectedCalendarActivity === "dayPractice"
+  ) {
+    return (
+      <DayPractice
+        onBack={() => setSelectedCalendarActivity(null)}
+      />
+    );
+  }
+
+  /* =========================================
+     CALENDAR - WEEK PRACTICE
+  ========================================= */
+
+  if (
+    selectedMathsGame === "levels" &&
+    selectedCalendarActivity === "weekPractice"
+  ) {
+    return (
+      <WeekPractice
+        onBack={() => setSelectedCalendarActivity(null)}
+        onStartQuiz={(language) => {
+          setWeekQuizLanguage(language);
+          setSelectedCalendarActivity("weekQuiz");
+        }}
+      />
+    );
+  }
+
+  /* =========================================
+     CALENDAR - WEEK QUIZ
+  ========================================= */
+
+  if (
+    selectedMathsGame === "levels" &&
+    selectedCalendarActivity === "weekQuiz"
+  ) {
+    return (
+      <WeekQuiz
+        language={weekQuizLanguage}
+        onBack={() => setSelectedCalendarActivity("weekPractice")}
+      />
+    );
+  }
+
+  /* =========================================
+     CALENDAR - MONTH PRACTICE
+  ========================================= */
+
+  if (
+    selectedMathsGame === "levels" &&
+    selectedCalendarActivity === "monthPractice"
+  ) {
+    return (
+      <MonthPractice
+        onBack={() => setSelectedCalendarActivity(null)}
+        onStartQuiz={(config) => {
+          setMonthQuizConfig(config);
+          setSelectedCalendarActivity("monthQuiz");
+        }}
+      />
+    );
+  }
+
+  /* =========================================
+     CALENDAR - MONTH QUIZ
+  ========================================= */
+
+  if (
+    selectedMathsGame === "levels" &&
+    selectedCalendarActivity === "monthQuiz"
+  ) {
+    return (
+      <MonthQuiz
+        level={monthQuizConfig.level}
+        language={monthQuizConfig.language}
+        onBack={() => setSelectedCalendarActivity("monthPractice")}
+      />
+    );
+  }
+
+  /* =========================================
+     CALENDAR - YEAR PRACTICE
+  ========================================= */
+
+  if (
+    selectedMathsGame === "levels" &&
+    selectedCalendarActivity === "yearPractice"
+  ) {
+    return (
+      <YearPractice
+        onBack={() => setSelectedCalendarActivity(null)}
+        onStartQuiz={(config) => {
+          setYearQuizConfig(config);
+          setSelectedCalendarActivity("yearQuiz");
+        }}
+      />
+    );
+  }
+
+  /* =========================================
+     CALENDAR - YEAR QUIZ
+  ========================================= */
+
+  if (
+    selectedMathsGame === "levels" &&
+    selectedCalendarActivity === "yearQuiz"
+  ) {
+    return (
+      <YearQuiz
+        level={yearQuizConfig.level}
+        language={yearQuizConfig.language}
+        onBack={() => setSelectedCalendarActivity("yearPractice")}
       />
     );
   }

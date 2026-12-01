@@ -1,0 +1,240 @@
+
+.month-practice-page {
+  min-height: 100vh;
+  padding: 25px 20px 55px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #f4f0fc, #fbf5f2);
+  color: #45278d;
+  font-family: inherit;
+}
+
+.month-back-button {
+  border: none;
+  background: #7046bd;
+  color: #fff;
+  padding: 11px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-bottom: 18px;
+}
+
+.month-setup-card,
+.month-question-card {
+  width: 100%;
+  max-width: 900px;
+  margin: 12px auto;
+  padding: 34px 48px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(76, 48, 130, 0.09);
+  text-align: center;
+}
+
+.month-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.month-eyebrow {
+  color: #7950c7;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.month-setup-card h1 {
+  font-family: Georgia, serif;
+  font-size: 34px;
+  margin: 10px 0;
+  color: #45278d;
+}
+
+.month-setup-card > p {
+  color: #756b8c;
+  margin-bottom: 28px;
+}
+
+.month-select-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  text-align: left;
+  margin: 25px auto;
+  max-width: 650px;
+}
+
+.month-select-grid label {
+  font-weight: 800;
+  color: #45278d;
+}
+
+.month-select-grid select {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  padding: 13px;
+  border: 2px solid #d9c9f5;
+  border-radius: 12px;
+  background: #faf8ff;
+  color: #57349f;
+  font-size: 15px;
+}
+
+.month-primary-button,
+.month-quiz-button {
+  border: none;
+  border-radius: 13px;
+  padding: 15px 22px;
+  background: #7046bd;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.month-primary-button {
+  width: 100%;
+  max-width: 500px;
+  margin-top: 12px;
+}
+
+.month-practice-header {
+  max-width: 1100px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.month-practice-header h2 {
+  font-family: Georgia, serif;
+  text-align: center;
+}
+
+.month-score {
+  font-weight: 900;
+  background: #eee7fa;
+  padding: 11px 16px;
+  border-radius: 12px;
+}
+
+.month-quiz-area {
+  text-align: center;
+  margin: 8px auto 18px;
+}
+
+.month-quiz-button {
+  background: #238052;
+}
+
+.month-question-number {
+  color: #7950c7;
+  font-weight: 900;
+  text-align: left;
+}
+
+.month-question-card h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(23px, 3vw, 32px);
+  line-height: 1.5;
+  margin: 24px 0;
+}
+
+.month-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.month-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 12px;
+  border: 2px solid #cbb8f3;
+  border-radius: 14px;
+  background: #fff;
+  color: #57349f;
+  font-size: 19px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.month-option:hover {
+  background: #f4efff;
+  border-color: #7046bd;
+}
+
+.month-option:disabled {
+  cursor: default;
+}
+
+.month-option-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #eee7fa;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.month-option.month-correct {
+  border-color: #36a66e;
+  background: #e8f7ee;
+  color: #238052;
+}
+
+.month-feedback {
+  margin-top: 20px;
+  padding: 13px;
+  border-radius: 12px;
+  font-weight: 900;
+}
+
+.month-feedback-correct {
+  background: #e8f7ee;
+  color: #238052;
+}
+
+.month-feedback-wrong {
+  background: #fff0f0;
+  color: #bd4545;
+}
+
+@media (max-width: 650px) {
+  .month-setup-card,
+  .month-question-card {
+    padding: 24px 16px;
+  }
+
+  .month-select-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .month-practice-header {
+    flex-wrap: wrap;
+  }
+
+  .month-practice-header h2 {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .month-options {
+    grid-template-columns: 1fr;
+  }
+
+  .month-practice-page {
+    padding: 15px 12px 35px;
+  }
+}
