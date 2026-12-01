@@ -261,3 +261,40 @@
     flex-direction: column;
   }
 }
+
+/* Quiz and Print buttons */
+.week-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.week-print-open-button {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  background: #258b72;
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.week-print-open-button:hover {
+  background: #19745e;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 650px) {
+  .week-header-actions {
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .week-header-actions button {
+    flex: 1;
+  }
+}

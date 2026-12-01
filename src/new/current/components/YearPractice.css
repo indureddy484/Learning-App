@@ -245,3 +245,35 @@
     padding: 15px 12px 35px;
   }
 }
+
+.year-setup-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.year-setup-actions .year-primary-button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.year-print-button {
+  width: 100%;
+  max-width: 500px;
+  padding: 14px 22px;
+  border: 2px solid #3288ca;
+  border-radius: 13px;
+  background: #fff;
+  color: #3288ca;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.year-print-button:hover {
+  background: #eff7ff;
+  transform: translateY(-2px);
+}

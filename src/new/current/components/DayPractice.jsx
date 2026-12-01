@@ -1,6 +1,8 @@
+
 import React, { useEffect, useRef, useState } from "react";
 import "./DayPractice.css";
 import QuizDay from "./QuizDay";
+import DayPracticeWorksheet from "./DayPracticeWorksheet";
 
 const sounds = {
   veryGood: "/sounds/very-good.mp3",
@@ -86,22 +88,26 @@ const createQuestion = (language, previousQuestionId = null) => {
 
   do {
     questionType =
-      QUESTION_TYPES[Math.floor(Math.random() * QUESTION_TYPES.length)];
+      QUESTION_TYPES[
+        Math.floor(Math.random() * QUESTION_TYPES.length)
+      ];
   } while (
     QUESTION_TYPES.length > 1 &&
     questionType.id === previousQuestionId
   );
 
   const givenDayIndex = Math.floor(Math.random() * 7);
+
   const answerIndex = getDayIndex(
     givenDayIndex + questionType.offset
   );
 
-  const correctAnswer = DAYS[answerIndex][language];
+  // Options are always displayed in English.
+  const correctAnswer = DAYS[answerIndex].english;
 
   const wrongAnswers = DAYS
     .filter((_, index) => index !== answerIndex)
-    .map((day) => day[language]);
+    .map((day) => day.english);
 
   const options = shuffleArray([
     correctAnswer,
@@ -128,6 +134,7 @@ function DayPractice({ onBack }) {
   const [selectedOption, setSelectedOption] = useState(null);
   const [isAdvancing, setIsAdvancing] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
+  const [showWorksheet, setShowWorksheet] = useState(false);
 
   const timerRef = useRef(null);
 
@@ -147,6 +154,7 @@ function DayPractice({ onBack }) {
   const startPractice = (selectedLanguage) => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
+      timerRef.current = null;
     }
 
     setLanguage(selectedLanguage);
@@ -157,6 +165,7 @@ function DayPractice({ onBack }) {
     setSelectedOption(null);
     setIsAdvancing(false);
     setShowQuiz(false);
+    setShowWorksheet(false);
   };
 
   const moveToNextQuestion = () => {
@@ -168,6 +177,7 @@ function DayPractice({ onBack }) {
     setFeedback("");
     setSelectedOption(null);
     setIsAdvancing(false);
+    timerRef.current = null;
   };
 
   const handleAnswer = (answer) => {
@@ -193,6 +203,7 @@ function DayPractice({ onBack }) {
   const changeLanguage = () => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
+      timerRef.current = null;
     }
 
     setLanguage(null);
@@ -203,6 +214,7 @@ function DayPractice({ onBack }) {
     setSelectedOption(null);
     setIsAdvancing(false);
     setShowQuiz(false);
+    setShowWorksheet(false);
   };
 
   const getOptionClass = (option) => {
@@ -217,7 +229,7 @@ function DayPractice({ onBack }) {
     return "day-option";
   };
 
-  // Open separate timed quiz component.
+  // Open the separate timed quiz component.
   if (showQuiz && language) {
     return (
       <QuizDay
@@ -245,13 +257,23 @@ function DayPractice({ onBack }) {
         </div>
 
         {language && (
-          <button
-            className="day-quiz-open-button"
-            type="button"
-            onClick={() => setShowQuiz(true)}
-          >
-            📝 Quiz
-          </button>
+          <div className="day-header-actions">
+            <button
+              className="day-quiz-open-button"
+              type="button"
+              onClick={() => setShowQuiz(true)}
+            >
+              📝 Quiz
+            </button>
+
+            <button
+              className="day-print-open-button"
+              type="button"
+              onClick={() => setShowWorksheet(true)}
+            >
+              🖨️ Print Questions
+            </button>
+          </div>
         )}
       </header>
 
@@ -356,6 +378,13 @@ function DayPractice({ onBack }) {
             Change Language
           </button>
         </main>
+      )}
+
+      {showWorksheet && language && (
+        <DayPracticeWorksheet
+          language={language}
+          onClose={() => setShowWorksheet(false)}
+        />
       )}
     </div>
   );

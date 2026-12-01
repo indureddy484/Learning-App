@@ -1,6 +1,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import "./WeekPractice.css";
+import WeekPracticeWorksheet from "./WeekPracticeWorksheet";
 
 const days = [
   { en: "Sunday", te: "Adivaram" },
@@ -40,6 +41,7 @@ function WeekPractice({ onBack, onStartQuiz }) {
   const [feedback, setFeedback] = useState("");
   const [score, setScore] = useState(0);
   const [questionCount, setQuestionCount] = useState(0);
+  const [showWorksheet, setShowWorksheet] = useState(false);
 
   const timerRef = useRef(null);
 
@@ -131,6 +133,7 @@ function WeekPractice({ onBack, onStartQuiz }) {
     setFeedback("");
     setScore(0);
     setQuestionCount(0);
+    setShowWorksheet(false);
   };
 
   // LANGUAGE SELECTION
@@ -188,14 +191,22 @@ function WeekPractice({ onBack, onStartQuiz }) {
         </div>
       </div>
 
-      {/* QUIZ BUTTON ABOVE THE QUESTIONS */}
-      <div className="week-practice-quiz-area">
+      {/* QUIZ AND PRINT BUTTONS */}
+      <div className="week-practice-quiz-area week-header-actions">
         <button
           className="week-practice-quiz-button"
           type="button"
           onClick={() => onStartQuiz?.(language)}
         >
           📝 Take Week Quiz
+        </button>
+
+        <button
+          className="week-print-open-button"
+          type="button"
+          onClick={() => setShowWorksheet(true)}
+        >
+          🖨️ Print Questions
         </button>
       </div>
 
@@ -247,6 +258,14 @@ function WeekPractice({ onBack, onStartQuiz }) {
           </div>
         )}
       </div>
+
+      {/* PRINT WORKSHEET */}
+      {showWorksheet && (
+        <WeekPracticeWorksheet
+          language={language}
+          onClose={() => setShowWorksheet(false)}
+        />
+      )}
     </div>
   );
 }

@@ -238,3 +238,36 @@
     padding: 15px 12px 35px;
   }
 }
+
+/* Month Practice Setup - Print Questions */
+
+.month-setup-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.month-setup-actions .month-primary-button {
+  margin-top: 12px;
+}
+
+.month-print-button {
+  width: 100%;
+  max-width: 500px;
+  border: 2px solid #7046bd;
+  border-radius: 13px;
+  padding: 14px 22px;
+  background: #fff;
+  color: #7046bd;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.month-print-button:hover {
+  background: #f1ebfb;
+  transform: translateY(-2px);
+}

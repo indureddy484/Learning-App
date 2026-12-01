@@ -1,6 +1,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import "./MonthPractice.css";
+import MonthPracticeWorksheet from "./MonthPracticeWorksheet";
 
 const MONTHS = [
   { en: "January", te: "January" },
@@ -17,7 +18,20 @@ const MONTHS = [
   { en: "December", te: "December" },
 ];
 
-const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const ORDINALS = [
+  "first", "second", "third", "fourth", "fifth", "sixth",
+  "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"
+];
+
+const TELUGU_ORDINALS = [
+  "modati", "rendo", "moodo", "nalugo", "aidho", "aaro",
+  "yedho", "enimidho", "tommidho", "padho", "padakonDo", "pannendho"
+];
+
+const DAYS_IN_MONTH = [
+  31, 28, 31, 30, 31, 30,
+  31, 31, 30, 31, 30, 31
+];
 
 const shuffle = (arr) => {
   const a = [...arr];
@@ -43,73 +57,70 @@ function makeQuestion(level, lang) {
       {
         offset: 1,
         en: `If this month is ${month}, what will next month be?`,
-        te: `Ee month ${month} ayithe, next month emiti?`,
+        te: `Ee month ${month} ayithe, next month emiti?`
       },
       {
         offset: -1,
         en: `If this month is ${month}, what was last month?`,
-        te: `Ee month ${month} ayithe, last month emiti?`,
+        te: `Ee month ${month} ayithe, last month emiti?`
       },
       {
         offset: 1,
         en: `If last month was ${month}, what is the present month?`,
-        te: `Last month ${month} ayithe, present month emiti?`,
+        te: `Last month ${month} ayithe, present month emiti?`
       },
       {
-        offset: -1,
+        offset: 1,
         en: `If next month is ${month}, what is the present month?`,
-        te: `Next month ${month} ayithe, present month emiti?`,
+        te: `Next month ${month} ayithe, present month emiti?`
       },
       {
         offset: 2,
         en: `If last month was ${month}, what will next month be?`,
-        te: `Last month ${month} ayithe, next month emiti?`,
+        te: `Last month ${month} ayithe, next month emiti?`
       },
       {
         offset: -2,
         en: `If next month is ${month}, what was last month?`,
-        te: `Next month ${month} ayithe, last month emiti?`,
-      },
+        te: `Next month ${month} ayithe, last month emiti?`
+      }
     ];
 
     const type = types[Math.floor(Math.random() * types.length)];
-
     const answerIndex = (idx + type.offset + 12) % 12;
 
     prompt = lang === "en" ? type.en : type.te;
     answer = MONTHS[answerIndex][lang];
-
     pool = MONTHS
       .filter((_, i) => i !== answerIndex)
-      .map((m) => m[lang]);
+      .map(m => m[lang]);
+
   } else {
     const type = Math.random() < 0.5 ? "order" : "days";
 
     if (type === "order") {
-      prompt =
-        lang === "en"
-          ? `${month} is which month of the year?`
-          : `${month} enno month?`;
+      prompt = lang === "en"
+        ? `${month} is which month of the year?`
+        : `${month} samvatsaram lo enava nela?`;
 
       answer = String(idx + 1);
 
       pool = Array.from({ length: 12 }, (_, i) => String(i + 1))
-        .filter((v) => v !== answer);
+        .filter(v => v !== answer);
+
     } else {
-      prompt =
-        lang === "en"
-          ? `How many days are there in ${month}?`
-          : `${month} month lo enni days untayi?`;
+      prompt = lang === "en"
+        ? `How many days are there in ${month}?`
+        : `${month} nelalo enni rojulu untayi?`;
 
       answer = String(DAYS_IN_MONTH[idx]);
-
-      pool = ["28", "29", "30", "31"].filter((v) => v !== answer);
+      pool = ["28", "29", "30", "31"].filter(v => v !== answer);
     }
   }
 
   const options = shuffle([
     answer,
-    ...shuffle(pool).slice(0, 3),
+    ...shuffle(pool).slice(0, 3)
   ]);
 
   return { prompt, answer, options };
@@ -119,7 +130,7 @@ function MonthPractice({
   onBack,
   onStartQuiz,
   initialLevel = "1",
-  initialLanguage = "en",
+  initialLanguage = "en"
 }) {
   const [level, setLevel] = useState(initialLevel);
   const [language, setLanguage] = useState(initialLanguage);
@@ -129,6 +140,7 @@ function MonthPractice({
   const [feedback, setFeedback] = useState("");
   const [score, setScore] = useState(0);
   const [count, setCount] = useState(0);
+  const [showWorksheet, setShowWorksheet] = useState(false);
 
   const timerRef = useRef(null);
 
@@ -156,7 +168,7 @@ function MonthPractice({
     setQuestion(makeQuestion(level, language));
     setSelected(null);
     setFeedback("");
-    setCount((v) => v + 1);
+    setCount(v => v + 1);
   };
 
   const answerQuestion = (value) => {
@@ -166,16 +178,14 @@ function MonthPractice({
 
     if (value === question.answer) {
       setSelected(value);
-      setScore((v) => v + 1);
+      setScore(v => v + 1);
       setFeedback("correct");
-
       playSound("very-good");
 
       timerRef.current = setTimeout(next, 1100);
     } else {
       setSelected(null);
       setFeedback("wrong");
-
       playSound("try-again");
 
       timerRef.current = setTimeout(() => {
@@ -186,12 +196,14 @@ function MonthPractice({
 
   const backToSetup = () => {
     clearTimeout(timerRef.current);
+
     setStarted(false);
     setQuestion(null);
     setSelected(null);
     setFeedback("");
   };
 
+  // SETUP SCREEN
   if (!started) {
     return (
       <main className="month-practice-page">
@@ -220,7 +232,7 @@ function MonthPractice({
 
               <select
                 value={level}
-                onChange={(e) => setLevel(e.target.value)}
+                onChange={e => setLevel(e.target.value)}
               >
                 <option value="1">
                   Level 1 – Month Before & After
@@ -237,7 +249,7 @@ function MonthPractice({
 
               <select
                 value={language}
-                onChange={(e) => setLanguage(e.target.value)}
+                onChange={e => setLanguage(e.target.value)}
               >
                 <option value="en">English</option>
                 <option value="te">Telugu</option>
@@ -245,18 +257,37 @@ function MonthPractice({
             </label>
           </div>
 
-          <button
-            className="month-primary-button"
-            onClick={begin}
-            type="button"
-          >
-            Start Practice
-          </button>
+          <div className="month-setup-actions">
+            <button
+              className="month-primary-button"
+              onClick={begin}
+              type="button"
+            >
+              Start Practice
+            </button>
+
+            <button
+              className="month-print-button"
+              onClick={() => setShowWorksheet(true)}
+              type="button"
+            >
+              🖨️ Print Questions
+            </button>
+          </div>
         </section>
+
+        {showWorksheet && (
+          <MonthPracticeWorksheet
+            level={level}
+            language={language}
+            onClose={() => setShowWorksheet(false)}
+          />
+        )}
       </main>
     );
   }
 
+  // PRACTICE SCREEN
   return (
     <main className="month-practice-page">
       <header className="month-practice-header">

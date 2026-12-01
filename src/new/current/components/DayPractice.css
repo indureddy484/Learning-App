@@ -445,3 +445,41 @@
     font-size: 20px;
   }
 }
+
+/* Header buttons: Quiz and Print Questions */
+
+.day-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.day-print-open-button {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  background: #258b72;
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.day-print-open-button:hover {
+  background: #19745e;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 650px) {
+  .day-header-actions {
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .day-header-actions button {
+    flex: 1;
+  }
+}

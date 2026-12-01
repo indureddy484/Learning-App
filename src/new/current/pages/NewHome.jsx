@@ -25,6 +25,8 @@ import MonthPractice from "../components/MonthPractice";
 import MonthQuiz from "../components/MonthQuiz";
 import YearPractice from "../components/YearPractice";
 import YearQuiz from "../components/YearQuiz";
+import DatePractice from "../components/DatePractice";
+import DateQuiz from "../components/DateQuiz";
 
 import MoneyLevel1 from "../components/MoneyLevel1";
 import MoneyLevel2 from "../components/MoneyLevel2";
@@ -91,6 +93,12 @@ function NewHome({ onBack }) {
 
   // Year quiz configuration
   const [yearQuizConfig, setYearQuizConfig] = useState({
+    level: "1",
+    language: "en",
+  });
+
+  // Date quiz configuration
+  const [dateQuizConfig, setDateQuizConfig] = useState({
     level: "1",
     language: "en",
   });
@@ -393,38 +401,46 @@ function NewHome({ onBack }) {
 
           {/* WEEK PRACTICE */}
           <button
-            className="game-card"
+            className="game-card calendar-activity-card week-card"
             onClick={() => setSelectedCalendarActivity("weekPractice")}
             type="button"
           >
-            <div className="game-icon">📆</div>
+            <div className="game-icon calendar-activity-icon">📆</div>
             <span>Week</span>
+         
           </button>
 
           {/* MONTH PRACTICE */}
           <button
-            className="game-card"
+            className="game-card calendar-activity-card month-card"
             onClick={() => setSelectedCalendarActivity("monthPractice")}
             type="button"
           >
-            <div className="game-icon">🗓️</div>
+            <div className="game-icon calendar-activity-icon">🌙</div>
             <span>Month</span>
+          
           </button>
 
-          {/* DATE - NOT IMPLEMENTED YET */}
-          <button className="game-card" type="button">
-            <div className="game-icon">📅</div>
+          {/* DATE PRACTICE */}
+          <button
+            className="game-card calendar-activity-card date-card"
+            onClick={() => setSelectedCalendarActivity("datePractice")}
+            type="button"
+          >
+            <div className="game-icon calendar-activity-icon">🔢</div>
             <span>Date</span>
+           
           </button>
 
           {/* YEAR PRACTICE */}
           <button
-            className="game-card"
+            className="game-card calendar-activity-card year-card"
             onClick={() => setSelectedCalendarActivity("yearPractice")}
             type="button"
           >
-            <div className="game-icon">🗓️</div>
+            <div className="game-icon calendar-activity-icon">🎆</div>
             <span>Year</span>
+           
           </button>
         </div>
       </div>
@@ -528,6 +544,42 @@ function NewHome({ onBack }) {
         level={monthQuizConfig.level}
         language={monthQuizConfig.language}
         onBack={() => setSelectedCalendarActivity("monthPractice")}
+      />
+    );
+  }
+
+  /* =========================================
+     CALENDAR - DATE PRACTICE
+  ========================================= */
+
+  if (
+    selectedMathsGame === "levels" &&
+    selectedCalendarActivity === "datePractice"
+  ) {
+    return (
+      <DatePractice
+        onBack={() => setSelectedCalendarActivity(null)}
+        onStartQuiz={(config) => {
+          setDateQuizConfig(config);
+          setSelectedCalendarActivity("dateQuiz");
+        }}
+      />
+    );
+  }
+
+  /* =========================================
+     CALENDAR - DATE QUIZ
+  ========================================= */
+
+  if (
+    selectedMathsGame === "levels" &&
+    selectedCalendarActivity === "dateQuiz"
+  ) {
+    return (
+      <DateQuiz
+        level={dateQuizConfig.level}
+        language={dateQuizConfig.language}
+        onBack={() => setSelectedCalendarActivity("datePractice")}
       />
     );
   }

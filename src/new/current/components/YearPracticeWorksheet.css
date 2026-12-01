@@ -1,0 +1,113 @@
+
+.year-worksheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(25, 40, 65, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.year-worksheet-modal {
+  width: 100%;
+  max-width: 440px;
+  padding: 30px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 15px 45px rgba(20, 40, 80, 0.2);
+  text-align: center;
+}
+
+.year-worksheet-icon {
+  font-size: 43px;
+  margin-bottom: 10px;
+}
+
+.year-worksheet-modal h2 {
+  color: #294a7c;
+  margin: 0 0 10px;
+  font-size: 23px;
+}
+
+.year-worksheet-description {
+  color: #71809a;
+  line-height: 1.5;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.year-worksheet-language {
+  padding: 10px;
+  margin-bottom: 20px;
+  border-radius: 9px;
+  background: #eff7ff;
+  color: #287cb9;
+  font-weight: 800;
+}
+
+.year-worksheet-modal label {
+  display: block;
+  text-align: left;
+  color: #405273;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+.year-worksheet-modal input {
+  width: 100%;
+  padding: 13px;
+  border: 2px solid #dce5f3;
+  border-radius: 10px;
+  font-size: 17px;
+  outline: none;
+}
+
+.year-worksheet-modal input:focus {
+  border-color: #3989cc;
+}
+
+.year-worksheet-hint {
+  text-align: left;
+  color: #8792a6;
+  font-size: 12px;
+  margin: 8px 0 18px;
+}
+
+.year-worksheet-error {
+  color: #c43d3d;
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+
+.year-worksheet-generate,
+.year-worksheet-cancel {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.year-worksheet-generate {
+  background: #3288ca;
+  color: white;
+}
+
+.year-worksheet-generate:hover {
+  background: #2475b5;
+}
+
+.year-worksheet-cancel {
+  margin-top: 10px;
+  background: #edf2fa;
+  color: #40577e;
+}
+
+.year-worksheet-cancel:hover {
+  background: #e1e9f6;
+}

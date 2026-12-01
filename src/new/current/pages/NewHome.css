@@ -274,3 +274,55 @@
   margin: 0 auto;                        /* Centers the container on the page */
   padding: 20px;
 }
+
+/* Calendar activity cards */
+
+.calendar-activity-card {
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 2px solid #38216d;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.calendar-activity-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 12px 25px rgba(56, 33, 109, 0.13);
+}
+
+.calendar-activity-icon {
+  font-size: 55px;
+  margin-bottom: 8px;
+}
+
+.calendar-activity-card span {
+  font-size: 25px;
+  font-weight: 800;
+  color: #321b61;
+}
+
+
+@media (max-width: 650px) {
+  .calendar-activity-card {
+    min-height: 170px;
+    padding: 16px 10px;
+  }
+
+  .calendar-activity-icon {
+    font-size: 42px;
+  }
+
+  .calendar-activity-card span {
+    font-size: 19px;
+  }
+
+  .calendar-activity-card small {
+    font-size: 12px;
+  }
+}
