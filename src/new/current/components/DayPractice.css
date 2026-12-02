@@ -483,3 +483,122 @@
     flex: 1;
   }
 }
+
+/* =========================================
+   DAY PRACTICE SETUP SCREEN
+========================================= */
+
+.day-setup-card {
+  width: min(92%, 620px);
+  margin: 35px auto;
+  padding: 35px 40px;
+  background: #ffffff;
+  border: 1px solid #e1eaf4;
+  border-radius: 22px;
+  box-shadow: 0 10px 35px rgba(35, 75, 120, 0.09);
+  text-align: center;
+}
+
+.day-setup-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.day-setup-eyebrow {
+  display: block;
+  color: #3288ca;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.day-setup-card h2 {
+  color: #243b5a;
+  font-size: 27px;
+  margin: 8px 0;
+}
+
+.day-setup-card > p {
+  color: #71809a;
+  margin-bottom: 28px;
+}
+
+.day-setup-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  text-align: left;
+  margin-top: 25px;
+}
+
+.day-setup-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #344a68;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.day-setup-fields select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #d5e0ed;
+  border-radius: 10px;
+  background: #f9fbfe;
+  color: #263b5c;
+  font-size: 15px;
+  outline: none;
+  cursor: pointer;
+}
+
+.day-setup-fields select:focus {
+  border-color: #3288ca;
+  box-shadow: 0 0 0 3px rgba(50, 136, 202, 0.12);
+}
+
+.day-level-hint {
+  margin: 22px 0;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: #f0f7fd;
+  color: #526b89;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.day-start-practice-button {
+  width: 100%;
+  min-height: 50px;
+  border: none;
+  border-radius: 11px;
+  background: #3288ca;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.day-start-practice-button:hover {
+  background: #2475b5;
+  transform: translateY(-2px);
+}
+
+.day-start-practice-button:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 600px) {
+  .day-setup-card {
+    padding: 28px 20px;
+    margin: 22px auto;
+  }
+
+  .day-setup-card h2 {
+    font-size: 23px;
+  }
+}

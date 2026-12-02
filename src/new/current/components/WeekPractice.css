@@ -298,3 +298,748 @@
     flex: 1;
   }
 }
+.week-level-selection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px auto;
+}
+
+.week-level-selection label {
+  font-weight: 600;
+  color: #263b5c;
+}
+
+.week-level-selection select {
+  padding: 10px 16px;
+  border: 1px solid #cbd8e8;
+  border-radius: 8px;
+  background: white;
+  color: #263b5c;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.week-level-placeholder {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.week-level-placeholder p {
+  line-height: 1.6;
+}
+
+.week-practice-quiz-button:disabled,
+.week-print-open-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* LEVEL SELECTION */
+
+.week-level-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 25px 0;
+}
+
+.week-level-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px 12px;
+  border: 2px solid #dce5f0;
+  border-radius: 14px;
+  background: #fff;
+  color: #263b5c;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.week-level-card:hover,
+.week-level-card.active {
+  border-color: #3288ca;
+  background: #edf6ff;
+}
+
+.week-level-card strong {
+  font-size: 18px;
+}
+
+.week-level-card span {
+  font-size: 13px;
+  text-align: center;
+}
+
+.week-level-card small {
+  color: #3288ca;
+  font-weight: bold;
+}
+
+.week-language-continue {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 9px;
+  background: #3288ca;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* LEVEL 2 - FILL IN THE BLANKS */
+
+.week-blank-sequence {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.week-day-chip,
+.week-blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.week-day-chip {
+  background: #edf5fc;
+  border: 1px solid #cbdced;
+  color: #263b5c;
+}
+
+.week-blank {
+  min-width: 105px;
+  border: 2px dashed #3288ca;
+  background: #f6fbff;
+  color: #3288ca;
+}
+
+/* LEVEL 3 - ARRANGE DAYS */
+
+.week-arrange-mode {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.week-arrange-mode button {
+  padding: 11px 20px;
+  border: 1px solid #cbd8e8;
+  border-radius: 8px;
+  background: white;
+  color: #263b5c;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.week-arrange-mode button.active {
+  background: #3288ca;
+  border-color: #3288ca;
+  color: white;
+}
+
+.week-arrange-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 650px;
+  margin: 20px auto;
+}
+
+.week-arrange-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid #cbdced;
+  border-radius: 9px;
+  background: #f5f9fd;
+  color: #263b5c;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: grab;
+}
+
+.week-arrange-item:active {
+  cursor: grabbing;
+}
+
+.week-arrange-item span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #3288ca;
+  color: white;
+}
+
+.week-arrange-item small {
+  margin-left: auto;
+  color: #8293a9;
+}
+
+.week-tap-answer,
+.week-tap-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px auto;
+  max-width: 700px;
+}
+
+.week-tap-answer {
+  min-height: 55px;
+  padding: 12px;
+  border: 1px dashed #3288ca;
+  border-radius: 10px;
+  background: #f6fbff;
+}
+
+.week-tap-answer button,
+.week-tap-options button {
+  padding: 11px 15px;
+  border: 1px solid #cbdced;
+  border-radius: 8px;
+  background: white;
+  color: #263b5c;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.week-tap-options button:hover,
+.week-tap-answer button:hover {
+  background: #edf5fc;
+  border-color: #3288ca;
+}
+
+.week-arrange-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.week-arrange-actions button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #3288ca;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.week-arrange-actions button:first-child {
+  background: #71809a;
+}
+
+.week-arrange-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .week-level-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .week-arrange-list {
+    grid-template-columns: 1fr;
+  }
+
+  .week-arrange-mode {
+    flex-wrap: wrap;
+  }
+
+  .week-blank-sequence {
+    gap: 7px;
+  }
+}
+
+/* LEVEL AND LANGUAGE SELECTION */
+
+.week-selection-field {
+  width: 100%;
+  max-width: 480px;
+  margin: 24px auto;
+  text-align: left;
+}
+
+.week-selection-field > label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #333;
+}
+
+.week-level-dropdown {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #d5dce8;
+  border-radius: 10px;
+  background: #fff;
+  color: #26344a;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.week-level-dropdown:focus {
+  border-color: #4776e6;
+  box-shadow: 0 0 0 3px rgba(71, 118, 230, 0.12);
+}
+
+.week-language-buttons button {
+  flex: 1;
+}
+
+.week-language-buttons button.active {
+  background: #e8f0ff;
+  border: 2px solid #4776e6;
+  color: #2858bd;
+  font-weight: 700;
+}
+
+.week-start-practice {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 30px auto 0;
+  padding: 15px 20px;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* =========================================
+   LEVEL AND LANGUAGE SELECTION
+========================================= */
+
+.week-selection-field {
+  width: 100%;
+  max-width: 480px;
+  margin: 24px auto;
+  text-align: left;
+}
+
+.week-selection-field > label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #333;
+}
+
+.week-level-dropdown {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #d5dce8;
+  border-radius: 10px;
+  background: #fff;
+  color: #26344a;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.week-level-dropdown:focus {
+  border-color: #4776e6;
+  box-shadow: 0 0 0 3px rgba(71, 118, 230, 0.12);
+}
+
+.week-language-buttons button {
+  flex: 1;
+}
+
+.week-language-buttons button.active {
+  background: #e8f0ff;
+  border: 2px solid #4776e6;
+  color: #2858bd;
+  font-weight: 700;
+}
+
+.week-start-practice {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 30px auto 0;
+  padding: 15px 20px;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* =========================================
+   LEVEL 3 - ANSWER AREA
+========================================= */
+
+.week-level3-answer-area {
+  min-height: 100px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px;
+  margin: 20px auto;
+  border: 1px dashed #4b9bb9;
+  border-radius: 12px;
+  background: #f7fcff;
+}
+
+.week-level3-answer-area > span {
+  color: #333;
+  font-size: 17px;
+}
+
+/* SELECTED WEEKDAY CHIPS */
+
+.week-level3-answer-area button {
+  padding: 11px 15px;
+  border: 1px solid #4b9bb9;
+  border-radius: 8px;
+  background: #e7f5ff;
+  color: #23466b;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.week-level3-answer-area button:hover {
+  background: #d2eaff;
+}
+
+/* AVAILABLE WEEKDAY OPTIONS */
+
+.week-level3-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 20px auto;
+}
+
+.week-level3-options button {
+  padding: 12px 18px;
+  border: 1px solid #d1dce7;
+  border-radius: 10px;
+  background: #fff;
+  color: #263b57;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: grab;
+  transition: 0.2s ease;
+  user-select: none;
+}
+
+.week-level3-options button:hover {
+  background: #eaf3ff;
+  border-color: #4b91d1;
+  transform: translateY(-2px);
+}
+
+.week-level3-options button:active {
+  cursor: grabbing;
+  transform: scale(0.96);
+}
+
+.week-level3-options button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+  .week-level3-answer-area {
+    gap: 7px;
+    padding: 12px;
+  }
+
+  .week-level3-answer-area button,
+  .week-level3-options button {
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+}
+
+/* =========================================
+   LEVEL 3 - VERTICAL, COLUMN-WISE LAYOUT
+========================================= */
+
+.week-level3-options {
+  display: grid !important;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, minmax(48px, auto));
+  grid-auto-columns: minmax(150px, 1fr);
+  gap: 12px 18px;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.week-level3-options button {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Selected weekdays also appear vertically */
+.week-level3-answer-area {
+  display: grid !important;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, minmax(45px, auto));
+  grid-auto-columns: minmax(150px, 1fr);
+  gap: 10px 15px;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.week-level3-answer-area button {
+  width: 100%;
+  min-height: 45px;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .week-level3-options,
+  .week-level3-answer-area {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+}
+/* ==========================================
+   WEEK LEVEL 3 - HORIZONTAL ARRANGEMENT
+========================================== */
+
+/* Available weekdays: left to right, row by row */
+.week-level3-options {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row !important;
+  grid-template-rows: auto;
+  gap: 12px 18px;
+  width: 100%;
+}
+
+.week-level3-options button {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* Selected weekdays: add each new day to the right */
+.week-level3-answer-area {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 250px;
+  padding: 18px;
+}
+
+.week-level3-answer-area button {
+  width: auto;
+  min-width: 130px;
+  min-height: 45px;
+  flex: 0 0 auto;
+}
+
+.week-level3-answer-area > span {
+  width: 100%;
+  text-align: center;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .week-level3-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .week-level3-answer-area {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .week-level3-answer-area button {
+    min-width: 105px;
+    font-size: 13px;
+  }
+}
+
+/* ==========================================
+   WEEK LEVEL 3 - TWO SIDE-BY-SIDE COLUMNS
+========================================== */
+
+.week-level3-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  margin: 25px auto;
+  align-items: stretch;
+}
+
+.week-level3-left,
+.week-level3-right {
+  background: #f8fbff;
+  border: 1px solid #d9e3ef;
+  border-radius: 14px;
+  padding: 18px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.week-level3-left h3,
+.week-level3-right h3 {
+  text-align: center;
+  color: #263b55;
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+
+/* LEFT: AVAILABLE WEEKDAYS */
+.week-level3-options {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  gap: 10px;
+  width: 100%;
+}
+
+.week-level3-options button {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px;
+  border: 1px solid #cbd8e5;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #263b55;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.week-level3-options button:hover {
+  background: #e8f1ff;
+  border-color: #438bd0;
+}
+
+/* RIGHT: SELECTED WEEKDAYS */
+.week-level3-answer-area {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 390px;
+  padding: 12px;
+  border: 1px dashed #6ba6bd;
+  border-radius: 10px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.week-level3-answer-area button {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px;
+  border: 1px solid #8cc6a3;
+  border-radius: 9px;
+  background: #e9f8ef;
+  color: #246b43;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.week-level3-answer-area button:hover {
+  background: #d8f1e2;
+}
+
+/* EMPTY RIGHT COLUMN */
+.week-level3-placeholder {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 350px;
+  color: #8291a3;
+  text-align: center;
+  font-size: 15px;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 600px) {
+  .week-level3-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .week-level3-left,
+  .week-level3-right {
+    padding: 10px;
+  }
+
+  .week-level3-left h3,
+  .week-level3-right h3 {
+    font-size: 14px;
+  }
+
+  .week-level3-options button,
+  .week-level3-answer-area button {
+    font-size: 13px;
+    min-height: 42px;
+    padding: 8px 4px;
+  }
+
+  .week-level3-answer-area {
+    min-height: 390px;
+    padding: 8px;
+  }
+
+  .week-level3-placeholder {
+    min-height: 350px;
+    font-size: 12px;
+  }
+}

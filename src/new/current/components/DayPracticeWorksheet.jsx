@@ -12,7 +12,20 @@ const DAYS = [
   { english: "Sunday", telugu: "Adivaram" },
 ];
 
-const QUESTION_TYPES = [
+const getDayIndex = (index) => ((index % 7) + 7) % 7;
+
+const shuffleArray = (array) => {
+  const shuffled = [...array];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
+};
+
+const LEVEL_1_TYPES = [
   {
     id: "today-tomorrow",
     offset: 1,
@@ -63,64 +76,127 @@ const QUESTION_TYPES = [
   },
 ];
 
-const shuffleArray = (array) => {
-  const shuffled = [...array];
+const LEVEL_2_TYPES = [
+  {
+    id: "today-after",
+    english: (day, number) =>
+      `If today is ${day}, what day will it be after ${number} days?`,
+    telugu: (day, number) =>
+      `okkavela Ivvala ${day} ayithe, ${number} rojula taruvata em day avtadi?`,
+    calculate: (index, number) => index + number,
+  },
+  {
+    id: "today-before",
+    english: (day, number) =>
+      `If today is ${day}, what day was it ${number} days ago?`,
+    telugu: (day, number) =>
+      `okkavela Ivvala ${day} ayithe, ${number} rojula mundu em day?`,
+    calculate: (index, number) => index - number,
+  },
+  {
+    id: "future-today",
+    english: (day, number) =>
+      `If it will be ${day} after ${number} days, what day is today?`,
+    telugu: (day, number) =>
+      `okkavela ${number} rojula taruvata ${day} ayithe, ivvala em day?`,
+    calculate: (index, number) => index - number,
+  },
+  {
+    id: "past-today",
+    english: (day, number) =>
+      `If it was ${day} ${number} days ago, what day is today?`,
+    telugu: (day, number) =>
+      `okkavela ${number} rojula mundu ${day} ayithe, ivvala em day?`,
+    calculate: (index, number) => index + number,
+  },
+];
 
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+const createQuestion = (
+  level,
+  language,
+  previousQuestionId = null
+) => {
+  const questionTypes =
+    level === "1" ? LEVEL_1_TYPES : LEVEL_2_TYPES;
+
+  let questionType;
+
+  do {
+    questionType =
+      questionTypes[
+        Math.floor(Math.random() * questionTypes.length)
+      ];
+  } while (
+    questionTypes.length > 1 &&
+    questionType.id === previousQuestionId
+  );
+
+  const givenDayIndex = Math.floor(Math.random() * 7);
+
+  let answerIndex;
+  let question;
+
+  if (level === "1") {
+    answerIndex = getDayIndex(
+      givenDayIndex + questionType.offset
+    );
+
+    question =
+      language === "english"
+        ? questionType.english(DAYS[givenDayIndex].english)
+        : questionType.telugu(DAYS[givenDayIndex].english);
+  } else {
+    const numberOfDays =
+      Math.floor(Math.random() * 10) + 1;
+
+    answerIndex = getDayIndex(
+      questionType.calculate(givenDayIndex, numberOfDays)
+    );
+
+    question =
+      language === "english"
+        ? questionType.english(
+            DAYS[givenDayIndex].english,
+            numberOfDays
+          )
+        : questionType.telugu(
+            DAYS[givenDayIndex].english,
+            numberOfDays
+          );
   }
 
-  return shuffled;
+  const correctAnswer = DAYS[answerIndex].english;
+
+  const wrongAnswers = DAYS
+    .filter((day) => day.english !== correctAnswer)
+    .map((day) => day.english);
+
+  const options = shuffleArray([
+    correctAnswer,
+    ...shuffleArray(wrongAnswers).slice(0, 3),
+  ]);
+
+  return {
+    id: questionType.id,
+    question,
+    options,
+    correctAnswer,
+  };
 };
 
-const getDayIndex = (index) => (index + 7) % 7;
-
-const generateQuestions = (count, language) => {
+const generateQuestions = (count, level, language) => {
   const questions = [];
   let previousQuestionId = null;
 
   for (let i = 0; i < count; i++) {
-    let questionType;
-
-    do {
-      questionType =
-        QUESTION_TYPES[
-          Math.floor(Math.random() * QUESTION_TYPES.length)
-        ];
-    } while (
-      QUESTION_TYPES.length > 1 &&
-      questionType.id === previousQuestionId
+    const question = createQuestion(
+      level,
+      language,
+      previousQuestionId
     );
 
-    previousQuestionId = questionType.id;
-
-    const givenDayIndex = Math.floor(Math.random() * DAYS.length);
-
-    const answerIndex = getDayIndex(
-      givenDayIndex + questionType.offset
-    );
-
-    // All worksheet options are displayed in English.
-    const correctAnswer = DAYS[answerIndex].english;
-
-    const wrongAnswers = DAYS
-      .filter((_, index) => index !== answerIndex)
-      .map((day) => day.english);
-
-    const options = shuffleArray([
-      correctAnswer,
-      ...shuffleArray(wrongAnswers).slice(0, 3),
-    ]);
-
-    questions.push({
-      question:
-        language === "english"
-          ? questionType.english(DAYS[givenDayIndex].english)
-          : questionType.telugu(DAYS[givenDayIndex].english),
-      options,
-      correctAnswer,
-    });
+    previousQuestionId = question.id;
+    questions.push(question);
   }
 
   return questions;
@@ -134,7 +210,15 @@ const escapeHtml = (value) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-const buildWorksheetHtml = (questions, language) => {
+const buildWorksheetHtml = (questions, level, language) => {
+  const languageLabel =
+    language === "english" ? "English" : "Telugu";
+
+  const levelLabel =
+    level === "1"
+      ? "Level 1 - Find the Day"
+      : "Level 2 - N Days Before & After";
+
   const questionHtml = questions
     .map(
       (question, index) => `
@@ -174,9 +258,6 @@ const buildWorksheetHtml = (questions, language) => {
     )
     .join("");
 
-  const languageLabel =
-    language === "english" ? "English" : "Telugu";
-
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -193,7 +274,7 @@ const buildWorksheetHtml = (questions, language) => {
     margin: 0;
     background: #eef3f9;
     color: #263b5c;
-    font-family: Arial, sans-serif;
+    font-family: Arial, "Noto Sans Telugu", sans-serif;
   }
 
   .toolbar {
@@ -256,6 +337,7 @@ const buildWorksheetHtml = (questions, language) => {
     padding: 11px 0;
     margin-bottom: 18px;
     font-size: 14px;
+    gap: 12px;
   }
 
   .question {
@@ -380,7 +462,10 @@ const buildWorksheetHtml = (questions, language) => {
 
   <section class="page">
     <h1>DAY PRACTICE</h1>
-    <p class="subtitle">Choose the correct day of the week</p>
+
+    <p class="subtitle">
+      ${escapeHtml(levelLabel)}
+    </p>
 
     <div class="student-info">
       <span>Name: __________________________</span>
@@ -397,7 +482,10 @@ const buildWorksheetHtml = (questions, language) => {
 
   <section class="page answer-key">
     <h1>ANSWER KEY</h1>
-    <p class="subtitle">Day Practice - ${languageLabel}</p>
+
+    <p class="subtitle">
+      Day Practice - ${languageLabel}
+    </p>
 
     <div class="answer-grid">
       ${answerHtml}
@@ -407,7 +495,7 @@ const buildWorksheetHtml = (questions, language) => {
 </html>`;
 };
 
-function DayPracticeWorksheet({ language, onClose }) {
+function DayPracticeWorksheet({ level, language, onClose }) {
   const [questionCount, setQuestionCount] = useState("10");
   const [error, setError] = useState("");
 
@@ -432,8 +520,17 @@ function DayPracticeWorksheet({ language, onClose }) {
       return;
     }
 
-    const questions = generateQuestions(count, language);
-    const html = buildWorksheetHtml(questions, language);
+    const questions = generateQuestions(
+      count,
+      level,
+      language
+    );
+
+    const html = buildWorksheetHtml(
+      questions,
+      level,
+      language
+    );
 
     setError("");
 
@@ -469,7 +566,8 @@ function DayPracticeWorksheet({ language, onClose }) {
         </p>
 
         <div className="day-worksheet-language">
-          Language: {language === "english" ? "English" : "Telugu"}
+          Level {level} | Language:{" "}
+          {language === "english" ? "English" : "Telugu"}
         </div>
 
         <label htmlFor="day-worksheet-count">

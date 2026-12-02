@@ -19,7 +19,33 @@ const DAYS = [
   { english: "Sunday", telugu: "Adivaram" },
 ];
 
-const QUESTION_TYPES = [
+const getDayIndex = (index) => ((index % 7) + 7) % 7;
+
+const shuffleArray = (array) => {
+  const shuffled = [...array];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
+};
+
+const createOptions = (answer) => {
+  const correctAnswer = DAYS[answer].english;
+  const wrongAnswers = DAYS
+    .filter((day) => day.english !== correctAnswer)
+    .map((day) => day.english);
+
+  return shuffleArray([
+    correctAnswer,
+    ...shuffleArray(wrongAnswers).slice(0, 3),
+  ]);
+};
+
+// LEVEL 1: EXISTING QUESTIONS
+const LEVEL_1_TYPES = [
   {
     id: "today-tomorrow",
     offset: 1,
@@ -70,69 +96,122 @@ const QUESTION_TYPES = [
   },
 ];
 
-const getDayIndex = (index) => (index + 7) % 7;
+// LEVEL 2: N DAYS BEFORE AND AFTER
+const LEVEL_2_TYPES = [
+  {
+    id: "today-after",
+    english: (day, number) =>
+      `If today is ${day}, what day will it be after ${number} days?`,
+    telugu: (day, number) =>
+      `Okkavela ivvala ${day} ayithe, ${number} days tarvatha em day avtadi?`,
+    calculate: (index, number) => index + number,
+  },
+  {
+    id: "today-before",
+    english: (day, number) =>
+      `If today is ${day}, what day was it ${number} days ago?`,
+    telugu: (day, number) =>
+      `Okkavela ivvala ${day} ayithe, ${number} days mundhu em day vachindhi?`,
+    calculate: (index, number) => index - number,
+  },
+  {
+    id: "future-today",
+    english: (day, number) =>
+      `If it will be ${day} after ${number} days, what day is today?`,
+    telugu: (day, number) =>
+      `Okkavela ${number} days tarvatha ${day} ayithe, ivvala em day avtadi?`,
+    calculate: (index, number) => index - number,
+  },
+  {
+    id: "past-today",
+    english: (day, number) =>
+      `If it was ${day} ${number} days ago, what day is today?`,
+    telugu: (day, number) =>
+      `Okkavela ${number} days mundhu ${day} ayithe, ivvala em day avtadi?`,
+    calculate: (index, number) => index + number,
+  },
+];
 
-const shuffleArray = (array) => {
-  const shuffled = [...array];
+const createQuestion = (
+  level,
+  language,
+  previousQuestionId = null
+) => {
+  const questionTypes =
+    level === "1" ? LEVEL_1_TYPES : LEVEL_2_TYPES;
 
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled;
-};
-
-const createQuestion = (language, previousQuestionId = null) => {
   let questionType;
 
   do {
     questionType =
-      QUESTION_TYPES[
-        Math.floor(Math.random() * QUESTION_TYPES.length)
+      questionTypes[
+        Math.floor(Math.random() * questionTypes.length)
       ];
   } while (
-    QUESTION_TYPES.length > 1 &&
+    questionTypes.length > 1 &&
     questionType.id === previousQuestionId
   );
 
-  const givenDayIndex = Math.floor(Math.random() * 7);
+  let givenDayIndex;
+  let answerIndex;
+  let questionText;
 
-  const answerIndex = getDayIndex(
-    givenDayIndex + questionType.offset
-  );
+  if (level === "1") {
+    givenDayIndex = Math.floor(Math.random() * 7);
 
-  // Options are always displayed in English.
-  const correctAnswer = DAYS[answerIndex].english;
+    answerIndex = getDayIndex(
+      givenDayIndex + questionType.offset
+    );
 
-  const wrongAnswers = DAYS
-    .filter((_, index) => index !== answerIndex)
-    .map((day) => day.english);
+    questionText =
+      language === "english"
+        ? questionType.english(DAYS[givenDayIndex].english)
+        : questionType.telugu(DAYS[givenDayIndex].english);
+  } else {
+    // Random number of days: 1 to 10
+    const numberOfDays =
+      Math.floor(Math.random() * 10) + 1;
 
-  const options = shuffleArray([
-    correctAnswer,
-    ...shuffleArray(wrongAnswers).slice(0, 3),
-  ]);
+    // Random weekday used as the given day
+    givenDayIndex = Math.floor(Math.random() * 7);
+
+    answerIndex = getDayIndex(
+      questionType.calculate(givenDayIndex, numberOfDays)
+    );
+
+    questionText =
+      language === "english"
+        ? questionType.english(
+            DAYS[givenDayIndex].english,
+            numberOfDays
+          )
+        : questionType.telugu(
+            DAYS[givenDayIndex].english,
+            numberOfDays
+          );
+  }
 
   return {
     id: questionType.id,
-    question:
-      language === "english"
-        ? questionType.english(DAYS[givenDayIndex].english)
-        : questionType.telugu(DAYS[givenDayIndex].english),
-    correctAnswer,
-    options,
+    question: questionText,
+    correctAnswer: DAYS[answerIndex].english,
+    options: createOptions(answerIndex),
   };
 };
 
 function DayPractice({ onBack }) {
-  const [language, setLanguage] = useState(null);
+  const [level, setLevel] = useState("1");
+  const [language, setLanguage] = useState("english");
+
+  const [started, setStarted] = useState(false);
   const [question, setQuestion] = useState(null);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [score, setScore] = useState(0);
+
   const [feedback, setFeedback] = useState("");
   const [selectedOption, setSelectedOption] = useState(null);
   const [isAdvancing, setIsAdvancing] = useState(false);
+
   const [showQuiz, setShowQuiz] = useState(false);
   const [showWorksheet, setShowWorksheet] = useState(false);
 
@@ -151,14 +230,13 @@ function DayPractice({ onBack }) {
     audio.play().catch(() => {});
   };
 
-  const startPractice = (selectedLanguage) => {
+  const startPractice = () => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
 
-    setLanguage(selectedLanguage);
-    setQuestion(createQuestion(selectedLanguage));
+    setQuestion(createQuestion(level, language));
     setQuestionNumber(1);
     setScore(0);
     setFeedback("");
@@ -166,11 +244,12 @@ function DayPractice({ onBack }) {
     setIsAdvancing(false);
     setShowQuiz(false);
     setShowWorksheet(false);
+    setStarted(true);
   };
 
   const moveToNextQuestion = () => {
     setQuestion((previousQuestion) =>
-      createQuestion(language, previousQuestion?.id)
+      createQuestion(level, language, previousQuestion?.id)
     );
 
     setQuestionNumber((previous) => previous + 1);
@@ -200,13 +279,13 @@ function DayPractice({ onBack }) {
     }
   };
 
-  const changeLanguage = () => {
+  const backToSetup = () => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
 
-    setLanguage(null);
+    setStarted(false);
     setQuestion(null);
     setQuestionNumber(1);
     setScore(0);
@@ -229,11 +308,12 @@ function DayPractice({ onBack }) {
     return "day-option";
   };
 
-  // Open the separate timed quiz component.
-  if (showQuiz && language) {
+  // Existing timed quiz component
+  if (showQuiz && started) {
     return (
       <QuizDay
         language={language}
+        level={level}
         onBack={() => setShowQuiz(false)}
       />
     );
@@ -244,19 +324,21 @@ function DayPractice({ onBack }) {
       <header className="day-practice-header">
         <button
           className="day-back-button"
-          onClick={onBack}
+          onClick={started ? backToSetup : onBack}
           type="button"
         >
-          ← BACK
+          {started ? "← CHANGE LEVEL" : "← BACK"}
         </button>
 
         <div className="day-heading">
           <span className="day-eyebrow">CALENDAR PRACTICE</span>
           <h1>Day Practice</h1>
-          <p>Think carefully and choose the correct answer.</p>
+          <p>
+            Think carefully and choose the correct answer.
+          </p>
         </div>
 
-        {language && (
+        {started && (
           <div className="day-header-actions">
             <button
               className="day-quiz-open-button"
@@ -277,49 +359,77 @@ function DayPractice({ onBack }) {
         )}
       </header>
 
-      {/* LANGUAGE BUTTONS */}
-      <div className="day-language-wrapper">
-        <div className="day-language-buttons">
-          <button
-            type="button"
-            className={`day-language-button ${
-              language === "english" ? "active" : ""
-            }`}
-            onClick={() => startPractice("english")}
-          >
-            English
-          </button>
+      {!started && (
+        <section className="day-setup-card">
+          <div className="day-setup-icon">📅</div>
 
-          <button
-            type="button"
-            className={`day-language-button ${
-              language === "telugu" ? "active" : ""
-            }`}
-            onClick={() => startPractice("telugu")}
-          >
-            Telugu
-          </button>
-        </div>
-      </div>
+          <span className="day-setup-eyebrow">
+            CALENDAR PRACTICE
+          </span>
 
-      {!language && (
-        <div className="day-practice-card day-language-card">
-          <div className="day-card-top">
-            <span>Welcome to Day Practice</span>
+          <h2>Choose Your Practice</h2>
+
+          <p>
+            Select a level and language to begin.
+          </p>
+
+          <div className="day-setup-fields">
+            <label>
+              Select Level
+
+              <select
+                value={level}
+                onChange={(event) => setLevel(event.target.value)}
+              >
+                <option value="1">
+                  Level 1 – Find the Day
+                </option>
+
+                <option value="2">
+                  Level 2 – N Days Before &amp; After
+                </option>
+              </select>
+            </label>
+
+            <label>
+              Select Language
+
+              <select
+                value={language}
+                onChange={(event) => setLanguage(event.target.value)}
+              >
+                <option value="english">English</option>
+                <option value="telugu">Telugu</option>
+              </select>
+            </label>
           </div>
 
-          <div className="day-question-box">
-            <h2>Choose Your Language</h2>
-            <p>Select English or Telugu to start practising.</p>
+          <div className="day-level-hint">
+            {level === "1"
+              ? "Practise yesterday, today, tomorrow and related day questions."
+              : "Find the day after or before a number of days, including reverse questions."}
           </div>
-        </div>
+
+          <button
+            className="day-start-practice-button"
+            type="button"
+            onClick={startPractice}
+          >
+            Start Practice
+          </button>
+        </section>
       )}
 
-      {language && question && (
+      {started && question && (
         <main className="day-practice-card">
           <div className="day-card-top">
-            <span>Practice Question {questionNumber}</span>
-            <span className="day-score">Score: {score}</span>
+            <span>
+              Level {level} · Question {questionNumber}
+            </span>
+
+            <span className="day-score">
+              Score: {score}
+            </span>
           </div>
 
           <div className="day-question-box">
@@ -368,20 +478,12 @@ function DayPractice({ onBack }) {
               <span>✗ Wrong answer! Try again.</span>
             )}
           </div>
-
-          <button
-            className="day-exit-button"
-            type="button"
-            onClick={changeLanguage}
-            disabled={isAdvancing}
-          >
-            Change Language
-          </button>
         </main>
       )}
 
-      {showWorksheet && language && (
+      {showWorksheet && started && (
         <DayPracticeWorksheet
+          level={level}
           language={language}
           onClose={() => setShowWorksheet(false)}
         />

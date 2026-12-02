@@ -10,12 +10,23 @@ const WEEKDAYS = [
 ];
 
 const EVENTS = [
+  // National and important days
   { name: "New Year's Day", date: "01-01", te: "New Year Day" },
   { name: "Republic Day", date: "26-01", te: "Republic Day" },
   { name: "Independence Day", date: "15-08", te: "Independence Day" },
   { name: "Gandhi Jayanti", date: "02-10", te: "Gandhi Jayanti" },
   { name: "Children's Day", date: "14-11", te: "Children's Day" },
   { name: "Christmas", date: "25-12", te: "Christmas" },
+
+  // Family birthdays
+  { name: "Sahasra's Birthday", date: "08-01", te: "Sahasra Birthday" },
+  { name: "Babi's Birthday", date: "25-01", te: "Babi Birthday" },
+  { name: "Aarush's Birthday", date: "10-02", te: "Aarush Birthday" },
+  { name: "Maama's Birthday", date: "23-02", te: "Maama Birthday" },
+  { name: "Sundeep Babai's Birthday", date: "28-02", te: "Sundeep Babai Birthday" },
+  { name: "Veedanth's Birthday", date: "10-03", te: "Veedanth Birthday" },
+  { name: "Naana's Birthday", date: "15-03", te: "Naana Birthday" },
+  { name: "Sisira's Birthday", date: "02-04", te: "Sisira Birthday" },
 ];
 
 const shuffle = (items) => {
@@ -97,7 +108,7 @@ export function makeYearQuestion(level, language) {
 
     prompt =
       language === "te"
-        ? `${ordinal(day)} ${monthName} ${year} ee day avvutundi?`
+        ? `${ordinal(day)} ${monthName} ${year} em day avtadi?`
         : `What day of the week is ${ordinal(day)} ${monthName} ${year}?`;
   } else {
     const event =
@@ -114,7 +125,7 @@ export function makeYearQuestion(level, language) {
 
     prompt =
       language === "te"
-        ? `${event.te} ${year} lo ee day avvutundi? (${ordinal(day)} ${monthName})`
+        ? `${event.te} ${year} lo em day avtadi? (${ordinal(day)} ${monthName})`
         : `What day is ${event.name} in ${year}? (${ordinal(day)} ${monthName})`;
   }
 

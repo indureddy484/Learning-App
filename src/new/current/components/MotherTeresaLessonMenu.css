@@ -1,0 +1,75 @@
+
+.mother-teresa-menu {
+  min-height: 100vh;
+  padding: 25px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.mother-teresa-menu h1 {
+  margin-top: 35px;
+  color: #344767;
+  font-size: 32px;
+}
+
+.mother-teresa-subtitle {
+  color: #777;
+  font-size: 17px;
+  margin-bottom: 35px;
+}
+
+.mother-teresa-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 220px));
+  justify-content: center;
+  gap: 25px;
+  margin: 30px auto;
+}
+
+.mother-teresa-option {
+  min-height: 180px;
+  border: none;
+  border-radius: 22px;
+  padding: 25px 15px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease;
+}
+
+.mother-teresa-option:hover {
+  transform: translateY(-5px);
+}
+
+.mother-teresa-icon {
+  font-size: 48px;
+}
+
+.mother-teresa-option span {
+  font-size: 20px;
+  font-weight: 700;
+  color: #344767;
+}
+
+.video-option {
+  background: #e5f1ff;
+}
+
+.quiz-option {
+  background: #fff0e5;
+}
+
+@media (max-width: 500px) {
+  .mother-teresa-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .mother-teresa-option {
+    min-height: 145px;
+  }
+}

@@ -60,6 +60,8 @@ import TenaliRamaGreedyFarmer from "../components/TenaliRamaGreedyFarmer";
 import TenaliLessonMenu from "../components/TenaliLessonMenu";
 import TenaliStory from "../components/TenaliStory";
 import TenaliQuiz from "../components/TenaliQuiz";
+import MotherTeresaVideo from "../components/MotherTeresaVideo";
+import MotherTeresaLessonMenu from "../components/MotherTeresaLessonMenu";  
 
 // ENGLISH - LION AND THE MOUSE
 import LionMouseLessonMenu from "../components/LionMouseLessonMenu";
@@ -106,7 +108,8 @@ function NewHome({ onBack }) {
   // English navigation
   const [selectedEnglishTopic, setSelectedEnglishTopic] = useState(null);
   const [selectedTenaliOption, setSelectedTenaliOption] = useState(null);
-
+  const [selectedMotherTeresaOption, setSelectedMotherTeresaOption] =
+  useState(null);
   // Lion and the Mouse navigation
   const [selectedLionMouseOption, setSelectedLionMouseOption] =
     useState(null);
@@ -376,7 +379,7 @@ function NewHome({ onBack }) {
             type="button"
           >
             <div className="game-icon">📝</div>
-            <span>Calendar Levels</span>
+            <span>miscellaneous</span>
           </button>
 
           {/* PLAY WITH DAY AND CLOCK */}
@@ -407,7 +410,6 @@ function NewHome({ onBack }) {
           >
             <div className="game-icon calendar-activity-icon">📆</div>
             <span>Week</span>
-         
           </button>
 
           {/* MONTH PRACTICE */}
@@ -418,7 +420,6 @@ function NewHome({ onBack }) {
           >
             <div className="game-icon calendar-activity-icon">🌙</div>
             <span>Month</span>
-          
           </button>
 
           {/* DATE PRACTICE */}
@@ -429,7 +430,6 @@ function NewHome({ onBack }) {
           >
             <div className="game-icon calendar-activity-icon">🔢</div>
             <span>Date</span>
-           
           </button>
 
           {/* YEAR PRACTICE */}
@@ -440,7 +440,6 @@ function NewHome({ onBack }) {
           >
             <div className="game-icon calendar-activity-icon">🎆</div>
             <span>Year</span>
-           
           </button>
         </div>
       </div>
@@ -1348,6 +1347,87 @@ function NewHome({ onBack }) {
   }
 
   /* =========================================
+     ENGLISH - MOTHER TERESA
+  ========================================= */
+
+ /* =========================================
+   ENGLISH - MOTHER TERESA
+========================================= */
+
+/* =========================================
+   ENGLISH - MOTHER TERESA
+========================================= */
+
+if (selectedEnglishTopic === "motherTeresa") {
+
+  if (selectedMotherTeresaOption === "video") {
+    return (
+      <MotherTeresaVideo
+        onBack={() => setSelectedMotherTeresaOption(null)}
+      />
+    );
+  }
+
+  if (selectedMotherTeresaOption === "quiz") {
+    return (
+      <div className="new-page">
+        <button
+          className="top-back-button"
+          onClick={() => setSelectedMotherTeresaOption(null)}
+          type="button"
+        >
+          ← BACK
+        </button>
+
+        <h1>Mother Teresa</h1>
+
+        <div className="coming-soon">
+          <h2>Quiz</h2>
+          <p>Coming Soon!</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="new-page">
+      <button
+        className="top-back-button"
+        onClick={() => {
+          setSelectedEnglishTopic(null);
+          setSelectedMotherTeresaOption(null);
+        }}
+        type="button"
+      >
+        ← BACK
+      </button>
+
+      <h1>Mother Teresa and the Lost Puppy</h1>
+
+      <div className="game-tabs">
+        <button
+          className="english-lesson-card"
+          onClick={() => setSelectedMotherTeresaOption("video")}
+          type="button"
+        >
+          <div className="english-lesson-icon">🎬</div>
+          <span>Videos</span>
+        </button>
+
+        <button
+          className="english-lesson-card"
+          onClick={() => setSelectedMotherTeresaOption("quiz")}
+          type="button"
+        >
+          <div className="english-lesson-icon">📝</div>
+          <span>Quiz</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+  /* =========================================
      TELUGU - PREPOSITION QUIZ PAGE
   ========================================= */
 
@@ -1653,6 +1733,7 @@ function NewHome({ onBack }) {
           /* ENGLISH */
 
           <div className="game-tabs">
+            {/* TENALI RAMA */}
             <button
               className="english-lesson-card"
               onClick={() => {
@@ -1666,6 +1747,7 @@ function NewHome({ onBack }) {
               <span>Tenali Rama and the Greedy Farmer</span>
             </button>
 
+            {/* THE LION AND THE LITTLE MOUSE */}
             <button
               className="english-lesson-card"
               onClick={() => {
@@ -1677,6 +1759,20 @@ function NewHome({ onBack }) {
             >
               <div className="english-lesson-icon">🦁</div>
               <span>The Lion and the Little Mouse</span>
+            </button>
+
+            {/* MOTHER TERESA */}
+            <button
+              className="english-lesson-card"
+              onClick={() => {
+                setSelectedEnglishTopic("motherTeresa");
+                setSelectedTenaliOption(null);
+                setSelectedLionMouseOption(null);
+              }}
+              type="button"
+            >
+              <div className="english-lesson-icon">❤️</div>
+              <span>Mother Teresa and the Lost Puppy</span>
             </button>
           </div>
         ) : selectedSubject === "Telugu" ? (

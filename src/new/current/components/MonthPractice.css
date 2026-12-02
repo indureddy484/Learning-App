@@ -271,3 +271,404 @@
   background: #f1ebfb;
   transform: translateY(-2px);
 }
+
+/* =====================================
+   LEVEL 3 - FILL IN THE BLANKS
+===================================== */
+
+.month-blank-sequence {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 25px auto;
+}
+
+.month-day-chip,
+.month-blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.month-day-chip {
+  background: #edf4ff;
+  border: 1px solid #cbdcf0;
+  color: #294a70;
+}
+
+.month-blank {
+  min-width: 115px;
+  background: #f7fcff;
+  border: 1px dashed #3288ca;
+  color: #3288ca;
+}
+
+/* =====================================
+   LEVEL 4 - ARRANGE MONTHS
+===================================== */
+
+.month-arrange-instruction {
+  margin: 18px 0;
+  color: #4b5c72;
+  text-align: center;
+}
+
+.month-arrange-answer {
+  min-height: 110px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  align-content: center;
+  gap: 10px;
+  padding: 18px;
+  margin: 20px auto;
+  border: 1px dashed #4b9bb9;
+  border-radius: 12px;
+  background: #f7fcff;
+}
+
+.month-arrange-answer > span {
+  color: #555;
+  font-size: 16px;
+}
+
+.month-arrange-answer button,
+.month-arrange-options button {
+  padding: 11px 15px;
+  border: 1px solid #d1dce7;
+  border-radius: 9px;
+  background: white;
+  color: #263b57;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.month-arrange-answer button {
+  background: #e7f5ff;
+  border-color: #4b9bb9;
+}
+
+.month-arrange-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 11px;
+  margin: 20px auto;
+}
+
+.month-arrange-options button {
+  cursor: grab;
+  user-select: none;
+}
+
+.month-arrange-options button:hover {
+  background: #eaf3ff;
+  border-color: #4b91d1;
+  transform: translateY(-2px);
+}
+
+.month-arrange-options button:active {
+  cursor: grabbing;
+}
+
+.month-arrange-options button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.month-arrange-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.month-arrange-actions button {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 9px;
+  background: #77869e;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.month-arrange-actions button:last-child {
+  background: #3288ca;
+}
+
+.month-arrange-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .month-blank-sequence {
+    gap: 7px;
+  }
+
+  .month-day-chip,
+  .month-blank {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  .month-arrange-answer button,
+  .month-arrange-options button {
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+}
+
+/* ==========================================
+   MONTH LEVEL 4 - TWO SIDE-BY-SIDE COLUMNS
+========================================== */
+
+.month-level4-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  margin: 25px auto;
+  align-items: stretch;
+}
+
+.month-level4-left,
+.month-level4-right {
+  background: #f8fbff;
+  border: 1px solid #d9e3ef;
+  border-radius: 14px;
+  padding: 18px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.month-level4-left h3,
+.month-level4-right h3 {
+  text-align: center;
+  color: #263b55;
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+
+/* LEFT: AVAILABLE MONTHS */
+.month-level4-options {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  gap: 9px;
+  width: 100%;
+}
+
+.month-level4-options button {
+  display: block;
+  width: 100%;
+  min-height: 43px;
+  padding: 9px;
+  border: 1px solid #cbd8e5;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #263b55;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.month-level4-options button:hover {
+  background: #e8f1ff;
+  border-color: #438bd0;
+}
+
+/* RIGHT: SELECTED MONTHS */
+.month-level4-answer {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  min-height: 620px;
+  padding: 12px;
+  border: 1px dashed #6ba6bd;
+  border-radius: 10px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.month-level4-answer button {
+  display: block;
+  width: 100%;
+  min-height: 43px;
+  padding: 9px;
+  border: 1px solid #8cc6a3;
+  border-radius: 9px;
+  background: #e9f8ef;
+  color: #246b43;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.month-level4-answer button:hover {
+  background: #d8f1e2;
+}
+
+/* EMPTY RIGHT COLUMN */
+.month-level4-placeholder {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 580px;
+  color: #8291a3;
+  text-align: center;
+  font-size: 15px;
+}
+
+/* ACTION BUTTONS */
+.month-arrange-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 22px;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .month-level4-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .month-level4-left,
+  .month-level4-right {
+    padding: 9px;
+  }
+
+  .month-level4-left h3,
+  .month-level4-right h3 {
+    font-size: 13px;
+  }
+
+  .month-level4-options button,
+  .month-level4-answer button {
+    font-size: 12px;
+    min-height: 40px;
+    padding: 7px 3px;
+  }
+
+  .month-level4-answer {
+    min-height: 620px;
+    padding: 7px;
+  }
+
+  .month-level4-placeholder {
+    min-height: 580px;
+    font-size: 12px;
+  }
+}
+
+/* ==========================================
+   MONTH PRACTICE LEVEL 3 - STEP BY STEP
+========================================== */
+
+.month-level3-sequence {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 25px auto;
+}
+
+.month-level3-sequence .month-day-chip,
+.month-level3-sequence .month-blank {
+  min-width: 110px;
+  padding: 12px 10px;
+  text-align: center;
+  border-radius: 10px;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+.month-level3-sequence .month-day-chip {
+  background: #e8f3ff;
+  border: 1px solid #b8d8f5;
+  color: #245b8e;
+}
+
+.month-level3-sequence .month-blank {
+  background: #f8fafc;
+  border: 2px dashed #94a3b8;
+  color: #64748b;
+}
+
+.month-level3-sequence .month-level3-filled {
+  background: #e5f8eb;
+  border: 1px solid #78c994;
+  color: #237442;
+}
+
+.month-level3-comma {
+  font-size: 22px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.month-level3-progress {
+  text-align: center;
+  font-weight: 700;
+  color: #476c9a;
+  margin: 15px 0;
+}
+
+.month-level3-options {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 750px;
+  margin: 20px auto;
+}
+
+.month-level3-options .month-option-used {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #e5f8eb;
+}
+
+@media (max-width: 600px) {
+  .month-level3-sequence {
+    gap: 5px;
+  }
+
+  .month-level3-sequence .month-day-chip,
+  .month-level3-sequence .month-blank {
+    min-width: 65px;
+    padding: 9px 4px;
+    font-size: 12px;
+  }
+
+  .month-level3-comma {
+    font-size: 17px;
+  }
+
+  .month-level3-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+}

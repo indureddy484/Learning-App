@@ -99,7 +99,7 @@ export function makeDateQuestion(level, language = "en") {
       const answer = MONTHS[month - 1];
 
       const prompt = isTe
-        ? `Ivvala date ${numeric} ayithe, ye month avuthundi?`
+        ? `Okkavela Ivvala date ${numeric} ayithe, em month avtadi?`
         : `If today's date is ${numeric}, which month is it?`;
 
       return makeQuestion(
@@ -113,7 +113,7 @@ export function makeDateQuestion(level, language = "en") {
     const answer = String(year);
 
     const prompt = isTe
-      ? `Ivvala date ${long} ayithe, ye year avuthundi?`
+      ? `Okkavela Ivvala date ${long} ayithe, em year avtadi?`
       : `If today's date is ${long}, which year is it?`;
 
     return makeQuestion(
@@ -131,6 +131,11 @@ export function makeDateQuestion(level, language = "en") {
   const resultNumeric = formatNumericDate(resultDate);
   const resultLong = formatLongDate(resultDate);
 
+  // Randomly choose the input date format
+  const useLongFormat = Math.random() < 0.5;
+
+  const displayedDate = useLongFormat ? long : numeric;
+
   const candidates = [
     formatNumericDate(addDays(date, direction * 2)),
     formatNumericDate(addDays(date, -direction)),
@@ -138,13 +143,21 @@ export function makeDateQuestion(level, language = "en") {
     formatNumericDate(addDays(date, -direction * 2)),
   ];
 
-  const prompt = isTe
-    ? direction === 1
-      ? `Ivvala date ${numeric} (ante ${long}) ayithe, repu ee date avuthundi?`
-      : `Ivvala date ${numeric} (ante ${long}) ayithe, ninna ee date avuthundi?`
-    : direction === 1
-      ? `If today's date is ${numeric} (${long}), what will tomorrow's date be?`
-      : `If today's date is ${numeric} (${long}), what was yesterday's date?`;
+  let prompt;
+
+  if (isTe) {
+    if (direction === 1) {
+      prompt = `Okkavela Ivvala date ${displayedDate} ayithe, repu emi date avtadi?`;
+    } else {
+      prompt = `Okkavela Ivvala date ${displayedDate} ayithe, ninna emi date avtadi?`;
+    }
+  } else {
+    if (direction === 1) {
+      prompt = `If today's date is ${displayedDate}, what will tomorrow's date be?`;
+    } else {
+      prompt = `If today's date is ${displayedDate}, what was yesterday's date?`;
+    }
+  }
 
   return makeQuestion(
     prompt,

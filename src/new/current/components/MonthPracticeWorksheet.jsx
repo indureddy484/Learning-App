@@ -3,24 +3,28 @@ import React, { useState } from "react";
 import "./MonthPracticeWorksheet.css";
 
 const MONTHS = [
-  { en: "January", te: "January" },
-  { en: "February", te: "February" },
-  { en: "March", te: "March" },
-  { en: "April", te: "April" },
-  { en: "May", te: "May" },
-  { en: "June", te: "June" },
-  { en: "July", te: "July" },
-  { en: "August", te: "August" },
-  { en: "September", te: "September" },
-  { en: "October", te: "October" },
-  { en: "November", te: "November" },
-  { en: "December", te: "December" },
+  "January", "February", "March", "April",
+  "May", "June", "July", "August",
+  "September", "October", "November", "December",
 ];
 
 const DAYS_IN_MONTH = [
   31, 28, 31, 30, 31, 30,
-  31, 31, 30, 31, 30, 31
+  31, 31, 30, 31, 30, 31,
 ];
+
+const getMonthOrdinal = (number) => {
+  if (number % 100 >= 11 && number % 100 <= 13) {
+    return `${number}th month`;
+  }
+
+  switch (number % 10) {
+    case 1: return `${number}st month`;
+    case 2: return `${number}nd month`;
+    case 3: return `${number}rd month`;
+    default: return `${number}th month`;
+  }
+};
 
 const shuffle = (arr) => {
   const a = [...arr];
@@ -41,9 +45,83 @@ const escapeHtml = (value) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
+// LEVEL 3: FILL IN THE BLANKS
+const makeLevel3Question = (language) => {
+  const blankCount = Math.random() < 0.5 ? 1 : 2;
+  const length = blankCount + 2;
+  const start = Math.floor(Math.random() * 12);
+
+  const sequence = Array.from(
+    { length },
+    (_, index) => MONTHS[(start + index) % 12]
+  );
+
+  const positions = shuffle(
+    Array.from({ length }, (_, index) => index)
+  )
+    .slice(0, blankCount)
+    .sort((a, b) => a - b);
+
+  const answers = positions.map((position) => sequence[position]);
+  const answer = answers.join(" / ");
+
+  const display = sequence.map((month, index) =>
+    positions.includes(index) ? "____________" : month
+  );
+
+  const wrongOptions = [];
+
+  while (wrongOptions.length < 3) {
+    const wrong = shuffle(
+      MONTHS.filter((month) => !answers.includes(month))
+    )
+      .slice(0, blankCount)
+      .join(" / ");
+
+    if (
+      wrong &&
+      wrong !== answer &&
+      !wrongOptions.includes(wrong)
+    ) {
+      wrongOptions.push(wrong);
+    }
+  }
+
+  return {
+    type: 3,
+    prompt:
+      language === "en"
+        ? `Fill in the missing month${blankCount > 1 ? "s" : ""}:`
+        : `Missing month${blankCount > 1 ? "s" : ""} ni fill cheyyandi:`,
+    display,
+    options: shuffle([answer, ...wrongOptions]),
+    answer,
+  };
+};
+
+// LEVEL 4: ARRANGE THE MONTHS
+const makeLevel4Question = (language) => ({
+  type: 4,
+  prompt:
+    language === "en"
+      ? "Arrange the months in the correct order."
+      : "Months ni correct order lo arrange cheyyandi.",
+  months: shuffle(MONTHS),
+  answer: MONTHS,
+});
+
+// CREATE QUESTION
 function createQuestion(level, language) {
+  if (level === "3") {
+    return makeLevel3Question(language);
+  }
+
+  if (level === "4") {
+    return makeLevel4Question(language);
+  }
+
   const idx = Math.floor(Math.random() * 12);
-  const month = MONTHS[idx][language];
+  const month = MONTHS[idx];
 
   let prompt = "";
   let answer = "";
@@ -54,80 +132,82 @@ function createQuestion(level, language) {
       {
         offset: 1,
         en: `If this month is ${month}, what will next month be?`,
-        te: `Ee month ${month} ayithe, next month emiti?`
+        te: `okkavela present month ${month} ayithe, next month emiti?`,
       },
       {
         offset: -1,
         en: `If this month is ${month}, what was last month?`,
-        te: `Ee month ${month} ayithe, last month emiti?`
+        te: `okkavela present month ${month} ayithe, last month emiti?`,
       },
       {
         offset: 1,
         en: `If last month was ${month}, what is the present month?`,
-        te: `Last month ${month} ayithe, present month emiti?`
+        te: `okkavela last month ${month} ayithe, present month emiti?`,
       },
       {
         offset: 1,
         en: `If next month is ${month}, what is the present month?`,
-        te: `Next month ${month} ayithe, present month emiti?`
+        te: `okkavela next month ${month} ayithe, present month emiti?`,
       },
       {
         offset: 2,
         en: `If last month was ${month}, what will next month be?`,
-        te: `Last month ${month} ayithe, next month emiti?`
+        te: `okkavela last month ${month} ayithe, next month emiti?`,
       },
       {
         offset: -2,
         en: `If next month is ${month}, what was last month?`,
-        te: `Next month ${month} ayithe, last month emiti?`
-      }
+        te: `okkavela next month ${month} ayithe, last month emiti?`,
+      },
     ];
 
     const type = types[Math.floor(Math.random() * types.length)];
     const answerIndex = (idx + type.offset + 12) % 12;
 
     prompt = language === "en" ? type.en : type.te;
-    answer = MONTHS[answerIndex][language];
+    answer = MONTHS[answerIndex];
 
-    pool = MONTHS
-      .filter((_, i) => i !== answerIndex)
-      .map(m => m[language]);
-
+    pool = MONTHS.filter((_, index) => index !== answerIndex);
   } else {
     const type = Math.random() < 0.5 ? "order" : "days";
 
     if (type === "order") {
-      prompt = language === "en"
-        ? `${month} is which month of the year?`
-        : `${month} samvatsaram lo enava nela?`;
+      prompt =
+        language === "en"
+          ? `${month} is which month of the year?`
+          : `${month} year lo enno month?`;
 
-      answer = String(idx + 1);
+      answer = getMonthOrdinal(idx + 1);
 
-      pool = Array.from({ length: 12 }, (_, i) => String(i + 1))
-        .filter(v => v !== answer);
-
+      pool = Array.from(
+        { length: 12 },
+        (_, index) => getMonthOrdinal(index + 1)
+      ).filter((value) => value !== answer);
     } else {
-      prompt = language === "en"
-        ? `How many days are there in ${month}?`
-        : `${month} nelalo enni rojulu untayi?`;
+      prompt =
+        language === "en"
+          ? `How many days are there in ${month}?`
+          : `${month} month lo enni days untayi?`;
 
       answer = String(DAYS_IN_MONTH[idx]);
-      pool = ["28", "29", "30", "31"].filter(v => v !== answer);
+      pool = ["28", "29", "30", "31"].filter(
+        (value) => value !== answer
+      );
     }
   }
 
-  const options = shuffle([
-    answer,
-    ...shuffle(pool).slice(0, 3)
-  ]);
-
   return {
+    type: Number(level),
     prompt,
-    options,
-    answer
+    options: shuffle([
+      answer,
+      ...shuffle(pool).slice(0, 3),
+    ]),
+    answer,
   };
 }
 
+// GENERATE MULTIPLE QUESTIONS
 function generateQuestions(count, level, language) {
   return Array.from(
     { length: count },
@@ -135,44 +215,120 @@ function generateQuestions(count, level, language) {
   );
 }
 
+// BUILD PRINTABLE WORKSHEET
 function buildWorksheetHtml(questions, level, language) {
   const languageLabel =
     language === "en" ? "English" : "Telugu";
 
-  const levelLabel =
-    level === "1"
-      ? "Level 1 - Month Before & After"
-      : "Level 2 - Month Order & Days";
+  const levelLabels = {
+    "1": "Level 1 - Month Before & After",
+    "2": "Level 2 - Month Order & Days",
+    "3": "Level 3 - Fill in the Blanks",
+    "4": "Level 4 - Arrange the Months",
+  };
 
   const questionHtml = questions
-    .map((question, index) => `
-      <article class="question">
-        <div class="question-heading">
-          <strong>${index + 1}.</strong>
-          <span>${escapeHtml(question.prompt)}</span>
-        </div>
-
-        <div class="options">
-          ${question.options.map((option, optionIndex) => `
-            <div class="option">
-              <span class="option-letter">
-                ${String.fromCharCode(65 + optionIndex)}.
-              </span>
-              <span>${escapeHtml(option)}</span>
+    .map((question, index) => {
+      if (question.type === 3) {
+        return `
+          <article class="question">
+            <div class="question-heading">
+              <strong>${index + 1}.</strong>
+              <span>${escapeHtml(question.prompt)}</span>
             </div>
-          `).join("")}
-        </div>
-      </article>
-    `)
+
+            <div class="sequence">
+              ${question.display
+                .map((item) => `
+                  <span class="${item === "____________" ? "blank" : "month-chip"}">
+                    ${escapeHtml(item)}
+                  </span>
+                `)
+                .join("")}
+            </div>
+
+            <div class="options">
+              ${question.options
+                .map((option, optionIndex) => `
+                  <div class="option">
+                    <span class="option-letter">
+                      ${String.fromCharCode(65 + optionIndex)}.
+                    </span>
+                    <span>${escapeHtml(option)}</span>
+                  </div>
+                `)
+                .join("")}
+            </div>
+          </article>
+        `;
+      }
+
+      if (question.type === 4) {
+        return `
+          <article class="question arrange-question">
+            <div class="question-heading">
+              <strong>${index + 1}.</strong>
+              <span>${escapeHtml(question.prompt)}</span>
+            </div>
+
+            <div class="shuffled-months">
+              ${question.months
+                .map((month) => `
+                  <span>${escapeHtml(month)}</span>
+                `)
+                .join("")}
+            </div>
+
+            <div class="answer-lines">
+              ${MONTHS.map((_, monthIndex) => `
+                <div class="answer-line">
+                  <strong>${monthIndex + 1}.</strong>
+                  <span></span>
+                </div>
+              `).join("")}
+            </div>
+          </article>
+        `;
+      }
+
+      return `
+        <article class="question">
+          <div class="question-heading">
+            <strong>${index + 1}.</strong>
+            <span>${escapeHtml(question.prompt)}</span>
+          </div>
+
+          <div class="options">
+            ${question.options
+              .map((option, optionIndex) => `
+                <div class="option">
+                  <span class="option-letter">
+                    ${String.fromCharCode(65 + optionIndex)}.
+                  </span>
+                  <span>${escapeHtml(option)}</span>
+                </div>
+              `)
+              .join("")}
+          </div>
+        </article>
+      `;
+    })
     .join("");
 
   const answerHtml = questions
-    .map((question, index) => `
-      <div class="answer-item">
-        <strong>${index + 1}.</strong>
-        <span>${escapeHtml(question.answer)}</span>
-      </div>
-    `)
+    .map((question, index) => {
+      const answer =
+        question.type === 4
+          ? question.answer.join(" → ")
+          : question.answer;
+
+      return `
+        <div class="answer-item">
+          <strong>${index + 1}.</strong>
+          <span>${escapeHtml(answer)}</span>
+        </div>
+      `;
+    })
     .join("");
 
   return `<!DOCTYPE html>
@@ -183,190 +339,225 @@ function buildWorksheetHtml(questions, level, language) {
 <title>Month Practice Worksheet</title>
 
 <style>
-  * {
-    box-sizing: border-box;
-  }
+* {
+  box-sizing: border-box;
+}
 
+body {
+  margin: 0;
+  background: #eef3f9;
+  color: #263b5c;
+  font-family: Arial, sans-serif;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 14px;
+  background: white;
+  border-bottom: 1px solid #dce5f0;
+  text-align: center;
+}
+
+.toolbar button {
+  background: #3288ca;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 20px auto;
+  padding: 15mm;
+  background: white;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+h1 {
+  margin: 0;
+  text-align: center;
+  color: #245d91;
+  font-size: 27px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #71809a;
+  font-size: 15px;
+  margin: 8px 0 24px;
+}
+
+.student-info,
+.worksheet-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.worksheet-info {
+  border-top: 1px solid #b6c7da;
+  border-bottom: 1px solid #b6c7da;
+  padding: 11px 0;
+}
+
+.question {
+  border: 1px solid #d9e4f0;
+  border-radius: 9px;
+  padding: 13px 15px;
+  margin-bottom: 12px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.question-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.question-heading strong,
+.option-letter {
+  color: #3288ca;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 15px;
+  margin: 12px 0 0 30px;
+}
+
+.option {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 14px;
+  padding: 3px 0;
+}
+
+.sequence,
+.shuffled-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 10px 30px;
+}
+
+.month-chip,
+.blank,
+.shuffled-months span {
+  border: 1px solid #cbd9e8;
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 13px;
+}
+
+.blank {
+  min-width: 90px;
+  text-align: center;
+  border-bottom: 2px solid #3288ca;
+}
+
+.answer-lines {
+  margin: 12px 0 0 30px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 18px;
+}
+
+.answer-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.answer-line strong {
+  color: #3288ca;
+}
+
+.answer-line span {
+  flex: 1;
+  border-bottom: 1px solid #7c8da5;
+  height: 20px;
+}
+
+.answer-key {
+  break-before: page;
+  page-break-before: always;
+}
+
+.answer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 18px;
+  margin-top: 25px;
+}
+
+.answer-item {
+  padding: 12px;
+  border-bottom: 1px solid #dce5f0;
+  font-size: 14px;
+  display: flex;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+
+.answer-item strong {
+  color: #3288ca;
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
   body {
-    margin: 0;
-    background: #eef3f9;
-    color: #263b5c;
-    font-family: Arial, sans-serif;
+    background: white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .toolbar {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    padding: 14px;
-    background: white;
-    border-bottom: 1px solid #dce5f0;
-    text-align: center;
-  }
-
-  .toolbar button {
-    background: #3288ca;
-    color: white;
-    border: none;
-    padding: 12px 22px;
-    border-radius: 8px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
+    display: none;
   }
 
   .page {
-    width: 210mm;
-    min-height: 297mm;
-    margin: 20px auto;
-    padding: 15mm;
-    background: white;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  }
-
-  h1 {
+    width: auto;
+    min-height: 0;
     margin: 0;
-    text-align: center;
-    color: #245d91;
-    font-size: 27px;
-  }
-
-  .subtitle {
-    text-align: center;
-    color: #71809a;
-    font-size: 15px;
-    margin: 8px 0 24px;
-  }
-
-  .student-info {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    font-size: 15px;
-    margin-bottom: 20px;
-  }
-
-  .worksheet-info {
-    display: flex;
-    justify-content: space-between;
-    border-top: 1px solid #b6c7da;
-    border-bottom: 1px solid #b6c7da;
-    padding: 11px 0;
-    margin-bottom: 18px;
-    font-size: 14px;
-    gap: 12px;
-  }
-
-  .question {
-    border: 1px solid #d9e4f0;
-    border-radius: 9px;
-    padding: 13px 15px;
-    margin-bottom: 12px;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .question-heading {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 17px;
-    line-height: 1.5;
-    font-weight: 600;
-  }
-
-  .question-heading strong {
-    color: #3288ca;
-    min-width: 20px;
-  }
-
-  .options {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 15px;
-    margin: 12px 0 0 30px;
-  }
-
-  .option {
-    display: flex;
-    gap: 7px;
-    align-items: center;
-    font-size: 15px;
-    padding: 3px 0;
-  }
-
-  .option-letter {
-    color: #3288ca;
-    font-weight: bold;
+    padding: 0;
+    box-shadow: none;
   }
 
   .answer-key {
     break-before: page;
     page-break-before: always;
   }
+}
 
-  .answer-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px 18px;
-    margin-top: 25px;
+@media screen and (max-width: 850px) {
+  .page {
+    width: 100%;
+    min-height: 0;
+    padding: 20px;
+    margin: 10px 0;
   }
-
-  .answer-item {
-    padding: 12px;
-    border-bottom: 1px solid #dce5f0;
-    font-size: 16px;
-    display: flex;
-    gap: 12px;
-    break-inside: avoid;
-  }
-
-  .answer-item strong {
-    color: #3288ca;
-  }
-
-  @page {
-    size: A4;
-    margin: 12mm;
-  }
-
-  @media print {
-    body {
-      background: white;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-
-    .toolbar {
-      display: none;
-    }
-
-    .page {
-      width: auto;
-      min-height: 0;
-      margin: 0;
-      padding: 0;
-      box-shadow: none;
-    }
-
-    .answer-key {
-      break-before: page;
-      page-break-before: always;
-    }
-  }
-
-  @media screen and (max-width: 850px) {
-    .page {
-      width: 100%;
-      min-height: 0;
-      padding: 20px;
-      margin: 10px 0;
-    }
-
-    .question-heading {
-      font-size: 16px;
-    }
-  }
+}
 </style>
 </head>
 
@@ -381,7 +572,7 @@ function buildWorksheetHtml(questions, level, language) {
     <h1>MONTH PRACTICE</h1>
 
     <p class="subtitle">
-      ${escapeHtml(levelLabel)}
+      ${escapeHtml(levelLabels[level])}
     </p>
 
     <div class="student-info">
@@ -437,17 +628,8 @@ function MonthPracticeWorksheet({ level, language, onClose }) {
       return;
     }
 
-    const questions = generateQuestions(
-      count,
-      level,
-      language
-    );
-
-    const html = buildWorksheetHtml(
-      questions,
-      level,
-      language
-    );
+    const questions = generateQuestions(count, level, language);
+    const html = buildWorksheetHtml(questions, level, language);
 
     setError("");
 
@@ -472,9 +654,7 @@ function MonthPracticeWorksheet({ level, language, onClose }) {
         aria-modal="true"
         aria-labelledby="month-worksheet-title"
       >
-        <div className="month-worksheet-icon">
-          🖨️
-        </div>
+        <div className="month-worksheet-icon">🖨️</div>
 
         <h2 id="month-worksheet-title">
           Month Practice Worksheet

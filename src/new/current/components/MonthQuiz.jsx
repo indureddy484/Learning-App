@@ -1,22 +1,13 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./MonthQuiz.css";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 
 const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
+  "January", "February", "March", "April",
+  "May", "June", "July", "August",
+  "September", "October", "November", "December",
 ];
 
 const DAYS_IN_MONTH = [
@@ -35,11 +26,79 @@ const shuffle = (arr) => {
   return a;
 };
 
-const monthName = (i) => MONTHS[i];
+const getMonthOrdinal = (number) => {
+  if (number % 100 >= 11 && number % 100 <= 13) {
+    return `${number}th month`;
+  }
 
+  switch (number % 10) {
+    case 1: return `${number}st month`;
+    case 2: return `${number}nd month`;
+    case 3: return `${number}rd month`;
+    default: return `${number}th month`;
+  }
+};
+
+// LEVEL 3: FILL IN THE BLANKS
+const makeLevel3Question = (lang) => {
+  const blankCount = Math.random() < 0.5 ? 2 : 3;
+  const length = blankCount + 2;
+  const start = Math.floor(Math.random() * 12);
+
+  const sequence = Array.from(
+    { length },
+    (_, index) => MONTHS[(start + index) % 12]
+  );
+
+  const answers = sequence.slice(1, -1);
+
+  const display = sequence.map((month, index) =>
+    index === 0 || index === sequence.length - 1
+      ? month
+      : "____________"
+  );
+
+  const wrongOptions = shuffle(
+    MONTHS.filter((month) => !answers.includes(month))
+  ).slice(0, 6 - blankCount);
+
+  return {
+    type: 3,
+    prompt:
+      lang === "en"
+        ? "Fill in the missing months:"
+        : "Missing months ni fill cheyyandi:",
+    display,
+    blankCount,
+    answers,
+    answer: answers.join(" → "),
+    options: shuffle([...answers, ...wrongOptions]),
+  };
+};
+
+// LEVEL 4: ARRANGE MONTHS
+const makeLevel4Question = (lang) => ({
+  type: 4,
+  prompt:
+    lang === "en"
+      ? "Arrange all 12 months in the correct order."
+      : "12 months ni correct order lo arrange cheyyandi.",
+  months: shuffle(MONTHS),
+  answer: MONTHS,
+});
+
+// GENERATE QUESTIONS
 function makeQuestion(level, lang) {
+  if (level === "3") {
+    return makeLevel3Question(lang);
+  }
+
+  if (level === "4") {
+    return makeLevel4Question(lang);
+  }
+
   const idx = Math.floor(Math.random() * 12);
-  const month = monthName(idx);
+  const month = MONTHS[idx];
 
   let prompt;
   let answer;
@@ -50,43 +109,40 @@ function makeQuestion(level, lang) {
       {
         offset: 1,
         en: `If this month is ${month}, what will next month be?`,
-        te: `Ee month ${month} ayithe, next month emiti?`,
+        te: `okkavela present month ${month} ayithe, next month emiti?`,
       },
       {
         offset: -1,
         en: `If this month is ${month}, what was last month?`,
-        te: `Ee month ${month} ayithe, last month emiti?`,
+        te: `okkavela present month ${month} ayithe, last month emiti?`,
       },
       {
         offset: 1,
         en: `If last month was ${month}, what is the present month?`,
-        te: `Last month ${month} ayithe, present month emiti?`,
+        te: `okkavela last month ${month} ayithe, present month emiti?`,
       },
       {
-        offset: -1,
+        offset: 1,
         en: `If next month is ${month}, what is the present month?`,
-        te: `Next month ${month} ayithe, present month emiti?`,
+        te: `okkavela next month ${month} ayithe, present month emiti?`,
       },
       {
         offset: 2,
         en: `If last month was ${month}, what will next month be?`,
-        te: `Last month ${month} ayithe, next month emiti?`,
+        te: `okkavela last month ${month} ayithe, next month emiti?`,
       },
       {
         offset: -2,
         en: `If next month is ${month}, what was last month?`,
-        te: `Next month ${month} ayithe, last month emiti?`,
+        te: `okkavela next month ${month} ayithe, last month emiti?`,
       },
     ];
 
-    const t = types[Math.floor(Math.random() * types.length)];
+    const type = types[Math.floor(Math.random() * types.length)];
+    const answerIndex = (idx + type.offset + 12) % 12;
 
-    const answerIndex = (idx + t.offset + 12) % 12;
-
-    prompt = lang === "en" ? t.en : t.te;
-
-    answer = monthName(answerIndex);
-
+    prompt = lang === "en" ? type.en : type.te;
+    answer = MONTHS[answerIndex];
     pool = MONTHS.filter((_, i) => i !== answerIndex);
   } else {
     const type = Math.random() < 0.5 ? "order" : "days";
@@ -95,14 +151,14 @@ function makeQuestion(level, lang) {
       prompt =
         lang === "en"
           ? `${month} is which month of the year?`
-          : `${month} enno month?`;
+          : `okkavela ${month} year lo enno month?`;
 
-      answer = String(idx + 1);
+      answer = getMonthOrdinal(idx + 1);
 
       pool = Array.from(
         { length: 12 },
-        (_, i) => String(i + 1)
-      ).filter((v) => v !== answer);
+        (_, i) => getMonthOrdinal(i + 1)
+      ).filter((value) => value !== answer);
     } else {
       prompt =
         lang === "en"
@@ -112,12 +168,13 @@ function makeQuestion(level, lang) {
       answer = String(DAYS_IN_MONTH[idx]);
 
       pool = ["28", "29", "30", "31"].filter(
-        (v) => v !== answer
+        (value) => value !== answer
       );
     }
   }
 
   return {
+    type: Number(level),
     prompt,
     answer,
     options: shuffle([
@@ -127,9 +184,10 @@ function makeQuestion(level, lang) {
   };
 }
 
-const formatTime = (s) =>
-  `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(
-    s % 60
+// FORMAT TIMER
+const formatTime = (seconds) =>
+  `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(
+    seconds % 60
   ).padStart(2, "0")}`;
 
 function MonthQuiz({
@@ -147,28 +205,71 @@ function MonthQuiz({
   );
 
   const [selected, setSelected] = useState(null);
+  const [filledMonths, setFilledMonths] = useState([]);
+
+  const [selectedMonths, setSelectedMonths] = useState([]);
+  const [availableMonths, setAvailableMonths] = useState([]);
+
   const [number, setNumber] = useState(1);
   const [history, setHistory] = useState([]);
+  const [feedback, setFeedback] = useState("");
 
+  const timerRef = useRef(null);
+  const questionTimerRef = useRef(null);
+  const completedRef = useRef(false);
+
+  // SOUND
+  const playSound = (name) => {
+    const audio = new Audio(`/sounds/${name}.mp3`);
+    audio.play().catch(() => {});
+  };
+
+  // TIMER
   useEffect(() => {
     if (!started || completed) return;
 
     const id = setInterval(() => {
-      setTime((v) => Math.max(v - 1, 0));
+      setTime((value) => Math.max(value - 1, 0));
     }, 1000);
 
     return () => clearInterval(id);
   }, [started, completed]);
 
+  // FINISH WHEN TIME REACHES ZERO
   useEffect(() => {
     if (started && time === 0) {
+      clearTimeout(questionTimerRef.current);
+      completedRef.current = true;
       setCompleted(true);
     }
   }, [started, time]);
 
+  // CLEAR TIMEOUTS ON UNMOUNT
+  useEffect(() => {
+    return () => {
+      clearInterval(timerRef.current);
+      clearTimeout(questionTimerRef.current);
+    };
+  }, []);
+
+  // START QUIZ
   const start = () => {
-    setQuestion(makeQuestion(level, language));
+    clearTimeout(questionTimerRef.current);
+
+    const firstQuestion = makeQuestion(level, language);
+
+    completedRef.current = false;
+
+    setQuestion(firstQuestion);
     setSelected(null);
+    setFilledMonths([]);
+    setSelectedMonths([]);
+
+    setAvailableMonths(
+      level === "4" ? [...firstQuestion.months] : []
+    );
+
+    setFeedback("");
     setNumber(1);
     setHistory([]);
     setTime(duration * 60);
@@ -176,62 +277,258 @@ function MonthQuiz({
     setStarted(true);
   };
 
+  // GET CURRENT ANSWER FOR RESULTS
+  const getCurrentAnswer = () => {
+    if (level === "4") {
+      return selectedMonths.length === 12
+        ? selectedMonths.join(" → ")
+        : null;
+    }
+
+    if (level === "3") {
+      return filledMonths.length === question.blankCount
+        ? filledMonths.join(" → ")
+        : null;
+    }
+
+    return selected;
+  };
+
+  // CHECK CURRENT ANSWER
+  const isCurrentCorrect = () => {
+    if (level === "4") {
+      return (
+        selectedMonths.length === 12 &&
+        selectedMonths.every(
+          (month, index) => month === MONTHS[index]
+        )
+      );
+    }
+
+    if (level === "3") {
+      return (
+        filledMonths.length === question.blankCount &&
+        filledMonths.every(
+          (month, index) => month === question.answers[index]
+        )
+      );
+    }
+
+    return selected !== null && selected === question.answer;
+  };
+
+  // RECORD CURRENT QUESTION
+  const makeCurrentRecord = () => {
+    return {
+      number,
+      question: question.prompt,
+      correctAnswer:
+        level === "4"
+          ? MONTHS.join(" → ")
+          : question.answer,
+      selectedAnswer: getCurrentAnswer(),
+      isCorrect: isCurrentCorrect(),
+    };
+  };
+
+  // END TEST
   const finish = () => {
+    clearTimeout(questionTimerRef.current);
+    completedRef.current = true;
     setCompleted(true);
   };
 
-  const next = () => {
-    if (selected === null || completed || time === 0) return;
+  // LOAD NEXT QUESTION
+  const loadNextQuestion = () => {
+    if (completedRef.current) return;
 
-    setHistory((h) => [
-      ...h,
-      {
-        number,
-        question: question.prompt,
-        correctAnswer: question.answer,
-        selectedAnswer: selected,
-        isCorrect: selected === question.answer,
-      },
-    ]);
+    const nextQuestion = makeQuestion(level, language);
 
-    setQuestion(makeQuestion(level, language));
+    setQuestion(nextQuestion);
     setSelected(null);
-    setNumber((n) => n + 1);
+    setFilledMonths([]);
+    setSelectedMonths([]);
+
+    setAvailableMonths(
+      level === "4" ? [...nextQuestion.months] : []
+    );
+
+    setFeedback("");
+    setNumber((value) => value + 1);
   };
 
+  // NEXT BUTTON FOR LEVELS 1, 2 AND 4
+  const next = () => {
+    if (completed || time === 0) return;
+
+    if (level === "4") {
+      if (selectedMonths.length !== 12) return;
+    } else if (selected === null) {
+      return;
+    }
+
+    setHistory((previous) => [
+      ...previous,
+      makeCurrentRecord(),
+    ]);
+
+    loadNextQuestion();
+  };
+
+  // RESET QUIZ
   const reset = () => {
+    clearTimeout(questionTimerRef.current);
+
+    const newQuestion = makeQuestion(level, language);
+
+    completedRef.current = false;
+
     setStarted(false);
     setCompleted(false);
     setSelected(null);
+    setFilledMonths([]);
+    setSelectedMonths([]);
+
+    setAvailableMonths(
+      level === "4" ? [...newQuestion.months] : []
+    );
+
+    setFeedback("");
     setNumber(1);
     setHistory([]);
     setTime(duration * 60);
-    setQuestion(makeQuestion(level, language));
+    setQuestion(newQuestion);
   };
 
-  // Include the current question and selected answer in results.
-  const results = completed
-    ? [
-        ...history,
-        {
+  // LEVEL 3: FILL MONTHS ONE BY ONE
+  // CHECK ONLY AFTER ALL BLANKS ARE FILLED
+  const handleLevel3Answer = (month) => {
+    if (
+      completed ||
+      time === 0 ||
+      feedback === "correct" ||
+      feedback === "wrong" ||
+      filledMonths.includes(month) ||
+      filledMonths.length >= question.blankCount
+    ) {
+      return;
+    }
+
+    const updatedAnswers = [...filledMonths, month];
+
+    setFilledMonths(updatedAnswers);
+
+    // Check after all blanks have been filled
+    if (updatedAnswers.length === question.blankCount) {
+      const allCorrect = updatedAnswers.every(
+        (answer, index) =>
+          answer === question.answers[index]
+      );
+
+      if (allCorrect) {
+        const record = {
           number,
           question: question.prompt,
           correctAnswer: question.answer,
-          selectedAnswer: selected,
-          isCorrect:
-            selected !== null && selected === question.answer,
-        },
-      ]
+          selectedAnswer: updatedAnswers.join(" → "),
+          isCorrect: true,
+        };
+
+        setHistory((previous) => [...previous, record]);
+        setFeedback("correct");
+
+        playSound("very-good");
+
+        questionTimerRef.current = setTimeout(() => {
+          if (!completedRef.current) {
+            loadNextQuestion();
+          }
+        }, 1200);
+      } else {
+        setFeedback("wrong");
+        playSound("try-again");
+
+        questionTimerRef.current = setTimeout(() => {
+          if (!completedRef.current) {
+            setFilledMonths([]);
+            setFeedback("");
+          }
+        }, 1000);
+      }
+    }
+  };
+
+  // LEVEL 4: ADD MONTH
+  const addMonth = (month) => {
+    if (
+      completed ||
+      selectedMonths.includes(month) ||
+      !availableMonths.includes(month)
+    ) {
+      return;
+    }
+
+    setAvailableMonths((previous) =>
+      previous.filter((item) => item !== month)
+    );
+
+    setSelectedMonths((previous) => [
+      ...previous,
+      month,
+    ]);
+  };
+
+  // LEVEL 4: REMOVE MONTH
+  const removeMonth = (month) => {
+    if (completed) return;
+
+    setSelectedMonths((previous) =>
+      previous.filter((item) => item !== month)
+    );
+
+    setAvailableMonths((previous) =>
+      shuffle([...previous, month])
+    );
+  };
+
+  // LEVEL 4: DROP MONTH
+  const handleMonthDrop = (event) => {
+    event.preventDefault();
+
+    if (completed) return;
+
+    const month = event.dataTransfer.getData("text/plain");
+
+    if (month) {
+      addMonth(month);
+    }
+  };
+
+  // LEVEL 4: RESET ARRANGEMENT
+  const resetArrangement = () => {
+    if (completed) return;
+
+    setSelectedMonths([]);
+    setAvailableMonths(shuffle(MONTHS));
+  };
+
+  // RESULTS
+  const results = completed
+    ? [...history, makeCurrentRecord()]
     : history;
 
-  const correct = results.filter((x) => x.isCorrect).length;
+  const correct = results.filter(
+    (item) => item.isCorrect
+  ).length;
 
   const incorrect = results.filter(
-    (x) => x.selectedAnswer !== null && !x.isCorrect
+    (item) =>
+      item.selectedAnswer !== null &&
+      !item.isCorrect
   ).length;
 
   const unanswered = results.filter(
-    (x) => x.selectedAnswer === null
+    (item) => item.selectedAnswer === null
   ).length;
 
   const total = results.length;
@@ -240,6 +537,7 @@ function MonthQuiz({
     ? Math.round((correct / total) * 100)
     : 0;
 
+  // QUIZ SETUP SCREEN
   if (!started && !completed) {
     return (
       <main className="month-quiz-page">
@@ -269,14 +567,14 @@ function MonthQuiz({
           </label>
 
           <div className="month-quiz-times">
-            {TIMER_OPTIONS.map((v) => (
+            {TIMER_OPTIONS.map((value) => (
               <button
                 type="button"
-                key={v}
-                className={duration === v ? "active" : ""}
-                onClick={() => setDuration(v)}
+                key={value}
+                className={duration === value ? "active" : ""}
+                onClick={() => setDuration(value)}
               >
-                {v}
+                {value}
                 <small>min</small>
               </button>
             ))}
@@ -294,6 +592,7 @@ function MonthQuiz({
     );
   }
 
+  // RESULTS SCREEN
   if (completed) {
     return (
       <main className="month-quiz-page">
@@ -318,9 +617,11 @@ function MonthQuiz({
 
           <div className="month-quiz-score">
             <span>Your Score</span>
+
             <strong>
               {correct} / {total}
             </strong>
+
             <span>{accuracy}% Accuracy</span>
           </div>
 
@@ -352,9 +653,7 @@ function MonthQuiz({
 
                 <p>
                   Your answer:{" "}
-                  <b>
-                    {item.selectedAnswer ?? "Not answered"}
-                  </b>
+                  <b>{item.selectedAnswer ?? "Not answered"}</b>
                 </p>
 
                 <p>
@@ -393,6 +692,7 @@ function MonthQuiz({
     );
   }
 
+  // ACTIVE QUIZ SCREEN
   return (
     <main className="month-quiz-page">
       <header className="month-quiz-header">
@@ -438,30 +738,211 @@ function MonthQuiz({
           {question.prompt}
         </div>
 
-        <p>Select one answer and click Next.</p>
+        {/* LEVEL 1 AND LEVEL 2 */}
+        {(level === "1" || level === "2") && (
+          <>
+            <p>Select one answer and click Next.</p>
 
-        <div className="month-quiz-options">
-          {question.options.map((v, i) => (
+            <div className="month-quiz-options">
+              {question.options.map((value, index) => (
+                <button
+                  type="button"
+                  key={`${number}-${value}`}
+                  className={selected === value ? "selected" : ""}
+                  onClick={() => setSelected(value)}
+                  aria-pressed={selected === value}
+                >
+                  <span>{String.fromCharCode(65 + index)}</span>
+                  {value}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {/* LEVEL 3: STEP-BY-STEP FILL IN THE BLANKS */}
+        {level === "3" && (
+          <>
+            <p>
+              Select the missing months one by one.
+            </p>
+
+            <div className="month-quiz-level3-sequence">
+              {question.display.map((item, index) => {
+                const isBlank = item === "____________";
+
+                const blankIndex = isBlank
+                  ? question.display
+                      .slice(0, index + 1)
+                      .filter((value) => value === "____________")
+                      .length - 1
+                  : -1;
+
+                const filledMonth = isBlank
+                  ? filledMonths[blankIndex]
+                  : null;
+
+                return (
+                  <React.Fragment key={index}>
+                    <span
+                      className={
+                        isBlank
+                          ? filledMonth
+                            ? "month-day-chip month-quiz-level3-filled"
+                            : "month-blank"
+                          : "month-day-chip"
+                      }
+                    >
+                      {isBlank
+                        ? filledMonth || "____________"
+                        : item}
+                    </span>
+
+                    {index < question.display.length - 1 && (
+                      <span className="month-quiz-level3-comma">
+                        ,
+                      </span>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+
+            <p className="month-quiz-level3-progress">
+              Filled {filledMonths.length} of {question.blankCount} blanks
+            </p>
+
+            <div className="month-quiz-options month-quiz-level3-options">
+              {question.options.map((value, index) => {
+                const alreadyUsed = filledMonths.includes(value);
+
+                return (
+                  <button
+                    type="button"
+                    key={`${number}-${value}`}
+                    className={alreadyUsed ? "selected" : ""}
+                    onClick={() => handleLevel3Answer(value)}
+                    disabled={
+                      completed ||
+                      time === 0 ||
+                      alreadyUsed ||
+                      feedback === "correct" ||
+                      feedback === "wrong"
+                    }
+                  >
+                    <span>{String.fromCharCode(65 + index)}</span>
+                    {value}
+                  </button>
+                );
+              })}
+            </div>
+
+            {feedback === "correct" && (
+              <div className="month-quiz-level3-feedback month-quiz-level3-success">
+                ✓ Excellent! All months are correct!
+              </div>
+            )}
+
+            {feedback === "wrong" && (
+              <div className="month-quiz-level3-feedback month-quiz-level3-error">
+                ✗ One or more answers are incorrect. Try again!
+              </div>
+            )}
+          </>
+        )}
+
+        {/* LEVEL 4: TWO-COLUMN MONTH ARRANGEMENT */}
+        {level === "4" && (
+          <>
+            <p>
+              Click or drag the months into the correct order.
+            </p>
+
+            <div className="month-quiz-level4-layout">
+              {/* LEFT COLUMN - AVAILABLE MONTHS */}
+              <div className="month-quiz-level4-left">
+                <h3>Available Months</h3>
+
+                <div className="month-arrange-options month-quiz-level4-options">
+                  {availableMonths.map((month) => (
+                    <button
+                      key={month}
+                      type="button"
+                      draggable={!completed}
+                      disabled={completed}
+                      onClick={() => addMonth(month)}
+                      onDragStart={(event) => {
+                        event.dataTransfer.effectAllowed = "move";
+                        event.dataTransfer.setData(
+                          "text/plain",
+                          month
+                        );
+                      }}
+                    >
+                      {month}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* RIGHT COLUMN - SELECTED MONTHS */}
+              <div className="month-quiz-level4-right">
+                <h3>Selected Months</h3>
+
+                <div
+                  className="month-arrange-answer month-quiz-level4-answer"
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={handleMonthDrop}
+                >
+                  {selectedMonths.length === 0 ? (
+                    <span className="month-quiz-level4-placeholder">
+                      Click months on the left.
+                    </span>
+                  ) : (
+                    selectedMonths.map((month, index) => (
+                      <button
+                        type="button"
+                        key={month}
+                        onClick={() => removeMonth(month)}
+                        disabled={completed}
+                        title="Click to remove this month"
+                      >
+                        {index + 1}. {month} ×
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* RESET ARRANGEMENT */}
             <button
               type="button"
-              key={`${number}-${v}`}
-              className={selected === v ? "selected" : ""}
-              onClick={() => setSelected(v)}
+              className="month-quiz-secondary"
+              onClick={resetArrangement}
+              disabled={completed}
             >
-              <span>{String.fromCharCode(65 + i)}</span>
-              {v}
+              Reset Arrangement
             </button>
-          ))}
-        </div>
+          </>
+        )}
 
-        <button
-          className="month-quiz-primary"
-          disabled={selected === null || time === 0}
-          onClick={next}
-          type="button"
-        >
-          ➡ Next
-        </button>
+        {/* NEXT BUTTON: LEVELS 1, 2 AND 4 */}
+        {level !== "3" && (
+          <button
+            className="month-quiz-primary"
+            disabled={
+              time === 0 ||
+              (level === "4"
+                ? selectedMonths.length !== 12
+                : selected === null)
+            }
+            onClick={next}
+            type="button"
+          >
+            ➡ Next
+          </button>
+        )}
 
         <button
           className="month-quiz-end month-quiz-end-bottom"
