@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState } from "react";
 import "./MoneyLevel4.css";
 
@@ -9,45 +8,20 @@ const moneyItemContext = require.context(
   /\.(png|jpe?g|webp|avif|gif|bmp|svg|tif|tiff|ico)$/i
 );
 
-// Currency notes and coins from public folder
+// Currency notes and coins
 const denominations = [
-  {
-    value: 50,
-    type: "note",
-    label: "₹50 Note",
-    image: "/money-notes/50-rupee-note.png",
-  },
-  {
-    value: 20,
-    type: "note",
-    label: "₹20 Note",
-    image: "/money-notes/20-rupee-note.png",
-  },
-  {
-    value: 10,
-    type: "note",
-    label: "₹10 Note",
-    image: "/money-notes/ten-rupee-note.png",
-  },
-  {
-    value: 5,
-    type: "coin",
-    label: "₹5 Coin",
-    image: "/money-coins/five-rupee-coin.png",
-  },
-  {
-    value: 2,
-    type: "coin",
-    label: "₹2 Coin",
-    image: "/money-coins/two-rupee-coin.png",
-  },
-  {
-    value: 1,
-    type: "coin",
-    label: "₹1 Coin",
-    image: "/money-coins/one-rupee-coin.png",
-  },
+  { value: 50, type: "note", label: "₹50 Note", image: "/money-notes/50-rupee-note.png" },
+  { value: 20, type: "note", label: "₹20 Note", image: "/money-notes/20-rupee-note.png" },
+  { value: 10, type: "note", label: "₹10 Note", image: "/money-notes/ten-rupee-note.png" },
+  { value: 5, type: "coin", label: "₹5 Coin", image: "/money-coins/five-rupee-coin.png" },
+  { value: 2, type: "coin", label: "₹2 Coin", image: "/money-coins/two-rupee-coin.png" },
+  { value: 1, type: "coin", label: "₹1 Coin", image: "/money-coins/one-rupee-coin.png" },
 ];
+
+const sounds = {
+  veryGood: "/sounds/very-good.mp3",
+  tryAgain: "/sounds/try-again.mp3",
+};
 
 // Read price and serial number from filenames such as 80_01.png
 const moneyItems = moneyItemContext
@@ -70,8 +44,7 @@ const moneyItems = moneyItemContext
   .filter(Boolean)
   .sort((a, b) => a.price - b.price || a.serial - b.serial);
 
-// Generate all possible combinations using unlimited denominations
-function generateCombinations(target) {
+function generateAllCombinations(target) {
   const results = [];
 
   function generate(index, remaining, current) {
@@ -82,21 +55,17 @@ function generateCombinations(target) {
 
     if (index >= denominations.length) return;
 
-    const denomination = denominations[index];
-    const maxCount = Math.floor(remaining / denomination.value);
+    const value = denominations[index].value;
+    const maxCount = Math.floor(remaining / value);
 
     for (let count = maxCount; count >= 0; count--) {
       const next = [...current];
 
       for (let i = 0; i < count; i++) {
-        next.push(denomination.value);
+        next.push(value);
       }
 
-      generate(
-        index + 1,
-        remaining - count * denomination.value,
-        next
-      );
+      generate(index + 1, remaining - count * value, next);
     }
   }
 
@@ -104,7 +73,50 @@ function generateCombinations(target) {
   return results;
 }
 
-// Combination order does not matter
+function shuffleArray(items) {
+  const shuffled = [...items];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
+}
+
+// Build wallet from up to three randomly selected combinations,
+// then add extra currency.
+function generateWalletForTarget(target) {
+  const allCombinations = generateAllCombinations(target);
+  const selectedCombinations = shuffleArray(allCombinations).slice(0, 3);
+
+  const wallet = {
+    50: 0,
+    20: 0,
+    10: 0,
+    5: 0,
+    2: 0,
+    1: 0,
+  };
+
+  selectedCombinations.forEach((combination) => {
+    combination.forEach((value) => {
+      wallet[value] += 1;
+    });
+  });
+
+  const extraPieces = Math.floor(Math.random() * 3) + 2;
+  const extraValues = [50, 20, 10, 5, 2, 1];
+
+  for (let i = 0; i < extraPieces; i++) {
+    const value =
+      extraValues[Math.floor(Math.random() * extraValues.length)];
+    wallet[value] += 1;
+  }
+
+  return { wallet, selectedCombinations };
+}
+
 function getCombinationKey(values) {
   return [...values].sort((a, b) => b - a).join("-");
 }
@@ -115,13 +127,15 @@ function formatCombination(values) {
 
 function MoneyLevel4({ onBack }) {
   const [selectedItem, setSelectedItem] = useState(null);
+  const [wallet, setWallet] = useState(null);
+  const [selectedCombinations, setSelectedCombinations] = useState([]);
   const [currentMoney, setCurrentMoney] = useState([]);
   const [attempts, setAttempts] = useState([]);
   const [showAnalysis, setShowAnalysis] = useState(false);
-  const [showMissedCombinations, setShowMissedCombinations] =
-    useState(false);
+  const [showMissedCombinations, setShowMissedCombinations] = useState(false);
   const [draggedValue, setDraggedValue] = useState(null);
   const [imageErrors, setImageErrors] = useState({});
+  const [showAllCombinations, setShowAllCombinations] = useState(false);
 
   const target = selectedItem?.price || 0;
 
@@ -130,20 +144,24 @@ function MoneyLevel4({ onBack }) {
     0
   );
 
-  const possibleCombinations = useMemo(
-    () => (target > 0 ? generateCombinations(target) : []),
-    [target]
-  );
+  const trayCounts = useMemo(() => {
+    const counts = {
+      50: 0,
+      20: 0,
+      10: 0,
+      5: 0,
+      2: 0,
+      1: 0,
+    };
 
-  const possibleKeys = useMemo(
-    () =>
-      new Set(
-        possibleCombinations.map((item) =>
-          getCombinationKey(item)
-        )
-      ),
-    [possibleCombinations]
-  );
+    currentMoney.forEach((value) => {
+      counts[value] += 1;
+    });
+
+    return counts;
+  }, [currentMoney]);
+
+  const goalCount = selectedCombinations.length;
 
   const recordedCorrectKeys = useMemo(
     () =>
@@ -155,92 +173,165 @@ function MoneyLevel4({ onBack }) {
     [attempts]
   );
 
-  const missedCombinations = possibleCombinations.filter(
-    (combination) =>
-      !recordedCorrectKeys.has(getCombinationKey(combination))
-  );
+  const foundCount = recordedCorrectKeys.size;
+  const remainingCount = Math.max(0, goalCount - foundCount);
+  const isActivityComplete = foundCount >= goalCount && goalCount > 0;
 
-  // Add money to payment tray
+  const playSound = (soundPath) => {
+    const audio = new Audio(soundPath);
+
+    audio.play().catch((error) => {
+      console.log("Audio playback error:", error);
+    });
+
+    return audio;
+  };
+
+  const chooseAnotherItem = () => {
+    setSelectedItem(null);
+    setWallet(null);
+    setSelectedCombinations([]);
+    setCurrentMoney([]);
+    setAttempts([]);
+    setShowAnalysis(false);
+    setShowMissedCombinations(false);
+    setDraggedValue(null);
+    setShowAllCombinations(false);
+  };
+
+  const startShopping = (item) => {
+    const {
+      wallet: newWallet,
+      selectedCombinations: newCombinations,
+    } = generateWalletForTarget(item.price);
+
+    setSelectedItem(item);
+    setWallet(newWallet);
+    setSelectedCombinations(newCombinations);
+    setCurrentMoney([]);
+    setAttempts([]);
+    setShowAnalysis(false);
+    setShowMissedCombinations(false);
+    setDraggedValue(null);
+    setShowAllCombinations(false);
+  };
+
   const addMoney = (value) => {
+    if (!wallet) return;
+
+    const availableCount = wallet[value] || 0;
+    const alreadyInTray = trayCounts[value] || 0;
+
+    if (alreadyInTray >= availableCount) return;
+
     setCurrentMoney((previous) => [...previous, value]);
     setShowAnalysis(false);
     setShowMissedCombinations(false);
   };
 
-  // Remove individual money from payment tray
   const removeMoney = (index) => {
     setCurrentMoney((previous) =>
       previous.filter((_, i) => i !== index)
     );
   };
 
-  // Clear payment tray
   const resetCurrentCombination = () => {
     setCurrentMoney([]);
   };
 
-  // Save both correct and incorrect attempts
   const saveCombination = () => {
-    if (currentMoney.length === 0) {
-      alert("Please add money to the payment counter first!");
-      return;
-    }
+    if (currentMoney.length === 0) return;
 
     const key = getCombinationKey(currentMoney);
+    const isCorrect = currentTotal === target;
 
     const isDuplicate = attempts.some(
-      (attempt) => attempt.key === key
+      (attempt) => attempt.isCorrect && attempt.key === key
     );
 
-    const isCorrect = currentTotal === target;
+    if (!isCorrect || isDuplicate) {
+      playSound(sounds.tryAgain);
+      setCurrentMoney([]);
+      setShowAnalysis(false);
+
+      if (isDuplicate) {
+        alert("You have already saved this combination. Try another way!");
+      }
+
+      return;
+    }
 
     const newAttempt = {
       id: Date.now() + Math.random(),
       values: [...currentMoney],
       total: currentTotal,
       key,
-      isCorrect,
-      isPossible: possibleKeys.has(key),
-      isDuplicate,
+      isCorrect: true,
+      isPossible: true,
+      isDuplicate: false,
     };
 
     setAttempts((previous) => [...previous, newAttempt]);
+
+    // Permanently consume the physical notes and coins used.
+    setWallet((previous) => {
+      const updated = { ...previous };
+
+      currentMoney.forEach((value) => {
+        updated[value] = Math.max(0, (updated[value] || 0) - 1);
+      });
+
+      return updated;
+    });
+
+    const newFoundCount = foundCount + 1;
+
     setCurrentMoney([]);
     setShowAnalysis(false);
     setShowMissedCombinations(false);
+
+    if (newFoundCount >= goalCount) {
+      const audio = playSound(sounds.veryGood);
+
+      const returnToShop = () => {
+        chooseAnotherItem();
+      };
+
+      audio.addEventListener("ended", returnToShop, { once: true });
+
+      audio.addEventListener(
+        "error",
+        () => {
+          setTimeout(returnToShop, 1500);
+        },
+        { once: true }
+      );
+    }
   };
 
-  // Submit and show progress without revealing missed answers
   const submitActivity = () => {
     setCurrentMoney([]);
     setShowAnalysis(true);
     setShowMissedCombinations(false);
   };
 
-  // Continue finding combinations
   const tryAgain = () => {
     setCurrentMoney([]);
     setShowAnalysis(false);
     setShowMissedCombinations(false);
   };
 
-  // Return to supermarket and reset current item
-  const chooseAnotherItem = () => {
-    setSelectedItem(null);
-    setCurrentMoney([]);
-    setAttempts([]);
-    setShowAnalysis(false);
-    setShowMissedCombinations(false);
-  };
-
-  // Drag money
   const handleDragStart = (event, value) => {
+    if ((trayCounts[value] || 0) >= (wallet?.[value] || 0)) {
+      event.preventDefault();
+      return;
+    }
+
     setDraggedValue(value);
     event.dataTransfer.setData("moneyValue", String(value));
     event.dataTransfer.effectAllowed = "copy";
   };
 
-  // Drop money into cashier tray
   const handleDrop = (event) => {
     event.preventDefault();
 
@@ -255,7 +346,6 @@ function MoneyLevel4({ onBack }) {
     setDraggedValue(null);
   };
 
-  // Handle missing note/coin images
   const handleImageError = (id) => {
     setImageErrors((previous) => ({
       ...previous,
@@ -264,26 +354,22 @@ function MoneyLevel4({ onBack }) {
   };
 
   // ==========================================
-  // SCREEN 1: SUPERMARKET
+  // SCREEN 1: HAPPY MART SUPERMARKET
   // ==========================================
 
   if (!selectedItem) {
     return (
       <div className="money4-container money4-store-page">
-
-        {/* BACK TO MONEY LEVELS */}
-       {/* BACK TO MONEY LEVELS */}
-<button
-  type="button"
-  className="money4-store-back-button"
-  onClick={onBack}
->
-  ← Back to Money Levels
-</button>
+        <button
+          type="button"
+          className="money4-store-back-button"
+          onClick={onBack}
+        >
+          ← Back to Money Levels
+        </button>
 
         <div className="money4-store-header">
           <div className="money4-store-logo">🛒</div>
-
           <div>
             <h1>Happy Mart Supermarket</h1>
             <p>
@@ -294,7 +380,6 @@ function MoneyLevel4({ onBack }) {
 
         <div className="money4-store-sign">
           <span>🏪</span>
-
           <div>
             <h2>Shop Your Favourite Items</h2>
             <p>Choose an item to start shopping</p>
@@ -307,9 +392,7 @@ function MoneyLevel4({ onBack }) {
             <p>
               Check your src/assets/money-items folder and filenames.
             </p>
-            <p>
-              Use filenames such as 80_01.png or 100_02.jpg.
-            </p>
+            <p>Use filenames such as 80_01.png or 100_02.jpg.</p>
           </div>
         ) : (
           <div className="money4-shelf">
@@ -319,13 +402,7 @@ function MoneyLevel4({ onBack }) {
                   type="button"
                   className="money4-item-card"
                   key={item.id}
-                  onClick={() => {
-                    setSelectedItem(item);
-                    setCurrentMoney([]);
-                    setAttempts([]);
-                    setShowAnalysis(false);
-                    setShowMissedCombinations(false);
-                  }}
+                  onClick={() => startShopping(item)}
                 >
                   <div className="money4-product-display">
                     <img
@@ -353,10 +430,7 @@ function MoneyLevel4({ onBack }) {
 
   return (
     <div className="money4-container money4-checkout-page">
-
       <div className="money4-checkout-header">
-
-        {/* RETURN TO PRODUCT SELECTION */}
         <button
           type="button"
           className="money4-back-to-shop"
@@ -367,7 +441,6 @@ function MoneyLevel4({ onBack }) {
 
         <div className="money4-checkout-brand">
           <span>🛒</span>
-
           <div>
             <h1>Happy Mart</h1>
             <p>Billing Counter</p>
@@ -378,143 +451,78 @@ function MoneyLevel4({ onBack }) {
       </div>
 
       <main className="money4-activity">
-
-        {/* SELECTED PRODUCT AND PRICE */}
-        <section className="money4-product-section">
-
-          <div className="money4-selected-product-wrap">
-            <img
-              src={selectedItem.image}
-              alt={selectedItem.name}
-              className="money4-selected-product"
-            />
-          </div>
-
-          <div className="money4-product-info">
-            <span className="money4-bill-label">
-              YOUR PURCHASE
-            </span>
-
-            <h2>Selected Item</h2>
-            <p>One item</p>
-          </div>
-
-          <div className="money4-price">
-            <span>AMOUNT TO PAY</span>
-            <strong>₹{target}</strong>
-          </div>
-        </section>
-
-        {/* ACTIVITY INSTRUCTIONS */}
-        <div className="money4-task-heading">
-          <span className="money4-task-icon">💰</span>
-
-          <div>
-            <h2>Pay for Your Shopping</h2>
-
-            <p>
-              Find different ways to make exactly ₹{target} using
-              notes and coins.
-            </p>
-          </div>
-        </div>
-
-        {/* WALLET AND CASHIER */}
         <div className="money4-workspace">
-
           {/* WALLET */}
           <section className="money4-wallet">
+            <div className="money4-wallet-product">
+              <div className="money4-wallet-product-image">
+                <img src={selectedItem.image} alt={selectedItem.name} />
+              </div>
+
+              <div className="money4-wallet-product-info">
+                <span>YOUR PURCHASE</span>
+                <h3>Selected Item</h3>
+                <strong>₹{target}</strong>
+              </div>
+            </div>
 
             <div className="money4-panel-heading">
               <span className="money4-panel-icon">👛</span>
-
               <div>
                 <h3>Your Wallet</h3>
-                <p>Choose your money</p>
+                <p>Choose your available money</p>
               </div>
             </div>
 
-            {/* NOTES */}
-            <div className="money4-money-group">
-              <h4>💵 Currency Notes</h4>
-
+            <div className="money4-wallet-scroll">
               <div className="money4-money-grid">
-                {denominations
-                  .filter((item) => item.type === "note")
-                  .map((item) => (
-                    <button
-                      type="button"
-                      key={item.value}
-                      className="money4-money-button money4-note-button"
-                      onClick={() => addMoney(item.value)}
-                      draggable
-                      onDragStart={(event) =>
-                        handleDragStart(event, item.value)
-                      }
-                      title={`Add ${item.label}`}
-                    >
-                      {imageErrors[item.image] ? (
-                        <span className="money4-image-fallback">
-                          ₹{item.value}
-                        </span>
-                      ) : (
-                        <img
-                          src={item.image}
-                          alt={item.label}
-                          onError={() =>
-                            handleImageError(item.image)
-                          }
-                        />
-                      )}
+                {denominations.map((item) => {
+                  const available = wallet[item.value] || 0;
+                  const used = trayCounts[item.value] || 0;
+                  const remaining = available - used;
 
-                      <span>{item.label}</span>
-                    </button>
-                  ))}
+                  return Array.from(
+                    { length: remaining },
+                    (_, pieceIndex) => (
+                      <button
+                        type="button"
+                        key={`${item.value}-${pieceIndex}`}
+                        className={`money4-money-button ${
+                          item.type === "note"
+                            ? "money4-note-button"
+                            : "money4-coin-button"
+                        }`}
+                        onClick={() => addMoney(item.value)}
+                        draggable
+                        onDragStart={(event) =>
+                          handleDragStart(event, item.value)
+                        }
+                        title={`Add one ${item.label}`}
+                        aria-label={`One ${item.label}`}
+                      >
+                        {imageErrors[item.image] ? (
+                          <span className="money4-image-fallback">
+                            ₹{item.value}
+                          </span>
+                        ) : (
+                          <img
+                            src={item.image}
+                            alt={item.label}
+                            onError={() => handleImageError(item.image)}
+                          />
+                        )}
+
+                        <span>{item.label}</span>
+                      </button>
+                    )
+                  );
+                })}
               </div>
             </div>
 
-            {/* COINS */}
-            <div className="money4-money-group">
-              <h4>🪙 Coins</h4>
-
-              <div className="money4-money-grid money4-coin-grid">
-                {denominations
-                  .filter((item) => item.type === "coin")
-                  .map((item) => (
-                    <button
-                      type="button"
-                      key={item.value}
-                      className="money4-money-button money4-coin-button"
-                      onClick={() => addMoney(item.value)}
-                      draggable
-                      onDragStart={(event) =>
-                        handleDragStart(event, item.value)
-                      }
-                      title={`Add ${item.label}`}
-                    >
-                      {imageErrors[item.image] ? (
-                        <span className="money4-image-fallback">
-                          ₹{item.value}
-                        </span>
-                      ) : (
-                        <img
-                          src={item.image}
-                          alt={item.label}
-                          onError={() =>
-                            handleImageError(item.image)
-                          }
-                        />
-                      )}
-
-                      <span>{item.label}</span>
-                    </button>
-                  ))}
-              </div>
-            </div>
-
-            <div className="money4-unlimited">
-              <span>∞</span>
-              Unlimited notes and coins
+            <div className="money4-wallet-progress">
+              <strong>{foundCount} / {goalCount}</strong>
+              <span>Combinations found</span>
             </div>
           </section>
 
@@ -524,10 +532,8 @@ function MoneyLevel4({ onBack }) {
             onDragOver={(event) => event.preventDefault()}
             onDrop={handleDrop}
           >
-
             <div className="money4-panel-heading">
               <span className="money4-panel-icon">🧾</span>
-
               <div>
                 <h3>Cashier Counter</h3>
                 <p>Place your money here</p>
@@ -541,9 +547,7 @@ function MoneyLevel4({ onBack }) {
                   <span>💵</span>
                   <h3>Payment Tray</h3>
                   <p>Place your notes and coins here</p>
-                  <small>
-                    Click or drag money from your wallet
-                  </small>
+                  <small>Click or drag money from your wallet</small>
                 </div>
               ) : (
                 <div className="money4-selected-money">
@@ -562,7 +566,7 @@ function MoneyLevel4({ onBack }) {
                         }`}
                         key={`${index}-${value}`}
                         onClick={() => removeMoney(index)}
-                        title="Click to remove this money"
+                        title="Click to return this money to your wallet"
                       >
                         <img
                           src={money.image}
@@ -571,7 +575,6 @@ function MoneyLevel4({ onBack }) {
                             event.currentTarget.style.display = "none";
                           }}
                         />
-
                         <span>₹{value}</span>
                         <small>✕ Remove</small>
                       </button>
@@ -581,29 +584,11 @@ function MoneyLevel4({ onBack }) {
               )}
             </div>
 
-            {/* TOTAL */}
             <div className="money4-total">
               <span>Amount Placed</span>
               <strong>₹{currentTotal}</strong>
             </div>
 
-            <div
-              className={`money4-total-status ${
-                currentTotal === target
-                  ? "money4-status-correct"
-                  : currentTotal > target
-                  ? "money4-status-over"
-                  : ""
-              }`}
-            >
-              {currentTotal === target
-                ? "🎉 Exact amount! Save this combination."
-                : currentTotal > target
-                ? `₹${currentTotal - target} extra. Remove some money.`
-                : `₹${target - currentTotal} more needed.`}
-            </div>
-
-            {/* COUNTER BUTTONS */}
             <div className="money4-payment-actions">
               <button
                 type="button"
@@ -622,166 +607,153 @@ function MoneyLevel4({ onBack }) {
                 ✓ Save Combination
               </button>
             </div>
+
+            {/* SAVED COMBINATIONS PREVIEW */}
+            <div className="money4-saved-preview">
+              <div className="money4-section-heading">
+                <h3>Saved Combinations</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowAllCombinations(true)}
+                >
+                  View All ⛶
+                </button>
+              </div>
+
+              {attempts.length === 0 ? (
+                <p className="money4-no-attempts">
+                  Saved combinations will appear here.
+                </p>
+              ) : (
+                <div className="money4-saved-preview-list">
+                  {attempts.slice(-2).map((attempt) => (
+                    <div
+                      className="money4-saved-preview-item"
+                      key={attempt.id}
+                    >
+                      <span>{attempt.isCorrect ? "✓" : "✕"}</span>
+                      <strong>
+                        {formatCombination(attempt.values)}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <button
+                type="button"
+                className="money4-submit-button"
+                onClick={submitActivity}
+              >
+                Submit & Check Progress
+              </button>
+            </div>
           </section>
         </div>
 
-        {/* SAVED COMBINATIONS */}
-        <section className="money4-attempts">
-
-          <div className="money4-section-heading">
-            <h3>📝 Your Saved Combinations</h3>
-            <span>{attempts.length} attempts</span>
-          </div>
-
-          {attempts.length === 0 ? (
-            <p className="money4-no-attempts">
-              Your saved combinations will appear here.
-            </p>
-          ) : (
-            <div className="money4-attempt-list">
-              {attempts.map((attempt, index) => (
-                <div
-                  className={`money4-attempt ${
-                    attempt.isCorrect
-                      ? "money4-attempt-correct"
-                      : "money4-attempt-wrong"
-                  }`}
-                  key={attempt.id}
+        {/* FULL-SCREEN SAVED COMBINATIONS */}
+        {showAllCombinations && (
+          <div className="money4-combinations-overlay">
+            <div className="money4-combinations-modal">
+              <div className="money4-combinations-header">
+                <h2>Saved Combinations</h2>
+                <button
+                  type="button"
+                  onClick={() => setShowAllCombinations(false)}
                 >
-                  <div className="money4-attempt-number">
-                    {index + 1}
-                  </div>
+                  ← Back
+                </button>
+              </div>
 
-                  <div className="money4-attempt-details">
-                    <strong>
-                      {formatCombination(attempt.values)}
-                    </strong>
-
-                    <span>
-                      Total: ₹{attempt.total} / Target: ₹{target}
-                    </span>
-
-                    {attempt.isDuplicate && (
-                      <small className="money4-duplicate-label">
-                        ⚠️ Duplicate combination
-                      </small>
-                    )}
-
-                    {!attempt.isCorrect && (
-                      <small className="money4-wrong-label">
-                        ✗ Incorrect total
-                      </small>
-                    )}
-                  </div>
-
-                  <div className="money4-attempt-result">
-                    {attempt.isCorrect ? "✓" : "✗"}
-                  </div>
+              {attempts.length === 0 ? (
+                <p className="money4-no-attempts">
+                  No combinations saved yet.
+                </p>
+              ) : (
+                <div className="money4-full-combination-list">
+                  {attempts.map((attempt, index) => (
+                    <div
+                      className="money4-full-combination"
+                      key={attempt.id}
+                    >
+                      <span>{index + 1}</span>
+                      <div>
+                        <strong>
+                          {formatCombination(attempt.values)}
+                        </strong>
+                        <small>
+                          Total: ₹{attempt.total} / Target: ₹{target}
+                        </small>
+                      </div>
+                      <b>{attempt.isCorrect ? "✓" : "✕"}</b>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          )}
-        </section>
-
-        {/* SUBMIT */}
-        <div className="money4-submit-section">
-          <button
-            type="button"
-            className="money4-submit-button"
-            onClick={submitActivity}
-          >
-            Submit & Check Progress
-          </button>
-        </div>
+          </div>
+        )}
 
         {/* PROGRESS ANALYSIS */}
         {showAnalysis && (
           <section className="money4-analysis">
-
             <div className="money4-analysis-heading">
               <span>📊</span>
-
               <div>
                 <h2>Your Shopping Progress</h2>
                 <p>
-                  Let's see how many ways you have discovered!
+                  Let's see how many different ways you have discovered!
                 </p>
               </div>
             </div>
 
-            {/* PROGRESS BAR */}
             <div className="money4-progress-bar">
               <div
                 className="money4-progress-fill"
                 style={{
                   width: `${
-                    possibleCombinations.length === 0
+                    goalCount === 0
                       ? 0
-                      : (recordedCorrectKeys.size /
-                          possibleCombinations.length) *
-                        100
+                      : Math.min(100, (foundCount / goalCount) * 100)
                   }%`,
                 }}
               />
             </div>
 
-            {/* ANALYSIS STATS */}
             <div className="money4-analysis-stats">
-
               <div className="money4-stat-card">
-                <span>Possible Ways</span>
-                <strong>{possibleCombinations.length}</strong>
+                <span>Goal</span>
+                <strong>{goalCount}</strong>
               </div>
 
               <div className="money4-stat-card">
                 <span>Found</span>
-                <strong>{recordedCorrectKeys.size}</strong>
+                <strong>{foundCount}</strong>
               </div>
 
               <div className="money4-stat-card">
                 <span>Still to Find</span>
-                <strong>{missedCombinations.length}</strong>
+                <strong>{remainingCount}</strong>
               </div>
 
               <div className="money4-stat-card">
                 <span>Incorrect Attempts</span>
                 <strong>
-                  {attempts.filter(
-                    (attempt) => !attempt.isCorrect
-                  ).length}
+                  {
+                    attempts.filter(
+                      (attempt) => !attempt.isCorrect
+                    ).length
+                  }
                 </strong>
               </div>
             </div>
 
-            {/* TRY AGAIN MESSAGE */}
-            {missedCombinations.length > 0 ? (
-              <div className="money4-try-message">
-                <span>🌟</span>
-
-                <h3>Great effort! Can you find more ways?</h3>
-
-                <p>
-                  You have discovered {recordedCorrectKeys.size} combinations.
-                  There are still {missedCombinations.length} more ways to find.
-                  Try finding 3 or 4 more combinations!
-                </p>
-
-                <button
-                  type="button"
-                  className="money4-try-again-button"
-                  onClick={tryAgain}
-                >
-                  🔄 Try Again
-                </button>
-              </div>
-            ) : (
+            {isActivityComplete ? (
               <div className="money4-success-message">
                 <span>🏆</span>
-
                 <h3>
-                  Amazing! You found every possible combination!
+                  Amazing! You found {goalCount} different ways!
                 </h3>
-
                 <p>You are a smart shopper!</p>
 
                 <button
@@ -792,74 +764,48 @@ function MoneyLevel4({ onBack }) {
                   🛍️ Shop Another Item
                 </button>
               </div>
-            )}
-
-            {/* SEPARATE BUTTON TO REVEAL MISSED COMBINATIONS */}
-            {missedCombinations.length > 0 && (
-              <div className="money4-reveal-section">
+            ) : (
+              <div className="money4-try-message">
+                <span>🌟</span>
+                <h3>Great effort! Keep going!</h3>
+                <p>
+                  Find {remainingCount} more different combination(s).
+                </p>
 
                 <button
                   type="button"
-                  className="money4-reveal-button"
-                  onClick={() =>
-                    setShowMissedCombinations((previous) => !previous)
-                  }
+                  className="money4-try-again-button"
+                  onClick={tryAgain}
                 >
-                  {showMissedCombinations
-                    ? "Hide Missed Combinations ▲"
-                    : "📋 Show Missed Combinations"}
+                  🔄 Continue Shopping
                 </button>
-
-                {showMissedCombinations && (
-                  <div className="money4-missed-list">
-                    <h3>
-                      Combinations You Have Not Found Yet
-                    </h3>
-
-                    <p>
-                      Use this list to check the ways you missed.
-                    </p>
-
-                    {missedCombinations.map((combination, index) => (
-                      <div
-                        className="money4-missed-combination"
-                        key={`${getCombinationKey(combination)}-${index}`}
-                      >
-                        <span>{index + 1}</span>
-                        <strong>
-                          {formatCombination(combination)}
-                        </strong>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
             )}
 
-            {/* INCORRECT AND DUPLICATE COUNTS */}
             <div className="money4-analysis-extra">
               <span>Incorrect attempts: </span>
-
               <strong>
-                {attempts.filter(
-                  (attempt) => !attempt.isCorrect
-                ).length}
+                {
+                  attempts.filter(
+                    (attempt) => !attempt.isCorrect
+                  ).length
+                }
               </strong>
 
               <span className="money4-extra-divider">|</span>
 
               <span>Duplicate attempts: </span>
-
               <strong>
-                {attempts.filter(
-                  (attempt) => attempt.isDuplicate
-                ).length}
+                {
+                  attempts.filter(
+                    (attempt) => attempt.isDuplicate
+                  ).length
+                }
               </strong>
             </div>
           </section>
         )}
 
-        {/* BACK TO MONEY LEVELS */}
         <div className="money4-bottom-actions">
           <button
             type="button"
@@ -869,7 +815,6 @@ function MoneyLevel4({ onBack }) {
             ← Back to Money Levels
           </button>
         </div>
-
       </main>
     </div>
   );

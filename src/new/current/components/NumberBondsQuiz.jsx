@@ -28,8 +28,7 @@ const formatTime = (seconds) => {
   ).padStart(2, "0")}`;
 };
 
-// Generate a random Number Bonds question.
-// Zero is included occasionally, not in every question.
+// Generate all three Number Bonds question formats.
 const generateQuestion = (limit) => {
   let first;
   let second;
@@ -52,8 +51,20 @@ const generateQuestion = (limit) => {
     second = total - first;
   }
 
-  const blankPosition = Math.random() < 0.5 ? "first" : "second";
-  const answer = blankPosition === "first" ? first : second;
+  // Randomly choose one of the three blank positions.
+  const positions = ["first", "second", "total"];
+  const blankPosition =
+    positions[randomInt(0, positions.length - 1)];
+
+  let answer;
+
+  if (blankPosition === "first") {
+    answer = first;
+  } else if (blankPosition === "second") {
+    answer = second;
+  } else {
+    answer = first + second;
+  }
 
   const options = new Set([answer]);
 
@@ -79,6 +90,7 @@ function NumberBondsQuiz({ onBack }) {
   const [quizCompleted, setQuizCompleted] = useState(false);
 
   const [timeLeft, setTimeLeft] = useState(5 * 60);
+
   const [question, setQuestion] = useState(() =>
     generateQuestion(5)
   );
@@ -156,7 +168,6 @@ function NumberBondsQuiz({ onBack }) {
   };
 
   // Include the current question in the analysis when the quiz ends.
-  // If an option was selected but not submitted, record that selection.
   const resultHistory = quizCompleted
     ? [
         ...history,
@@ -192,13 +203,30 @@ function NumberBondsQuiz({ onBack }) {
       ? Math.round((correctCount / totalQuestions) * 100)
       : 0;
 
+  // Render equation for result analysis.
   const renderEquation = (item) => (
     <>
-      {item.blankPosition === "first" ? "?" : item.first}
+      {item.blankPosition === "first" ? (
+        <span>____</span>
+      ) : (
+        <span>{item.first}</span>
+      )}
+
       {" + "}
-      {item.blankPosition === "second" ? "?" : item.second}
+
+      {item.blankPosition === "second" ? (
+        <span>____</span>
+      ) : (
+        <span>{item.second}</span>
+      )}
+
       {" = "}
-      {item.total}
+
+      {item.blankPosition === "total" ? (
+        <span>____</span>
+      ) : (
+        <span>{item.total}</span>
+      )}
     </>
   );
 
@@ -304,9 +332,11 @@ function NumberBondsQuiz({ onBack }) {
 
           <div className="nbq-score">
             <span>Your Score</span>
+
             <strong>
               {correctCount} / {totalQuestions}
             </strong>
+
             <span>{accuracy}% Accuracy</span>
           </div>
 
@@ -345,6 +375,7 @@ function NumberBondsQuiz({ onBack }) {
               >
                 <div className="nbq-analysis-question">
                   <strong>Q{item.number}.</strong>
+
                   <span>{renderEquation(item)}</span>
                 </div>
 
@@ -407,7 +438,9 @@ function NumberBondsQuiz({ onBack }) {
 
         <div>
           <span className="nbq-eyebrow">NUMBER BONDS QUIZ</span>
+
           <h1>Find the Missing Number!</h1>
+
           <p>Choose the correct answer.</p>
         </div>
       </header>
@@ -424,18 +457,45 @@ function NumberBondsQuiz({ onBack }) {
         </div>
 
         <div className="nbq-question">
-          <span className={question.blankPosition === "first" ? "nbq-question-mark" : ""}>
-            {question.blankPosition === "first" ? "?" : question.first}
+          <span
+            className={
+              question.blankPosition === "first"
+                ? "nbq-question-mark"
+                : ""
+            }
+          >
+            {question.blankPosition === "first"
+              ? "____"
+              : question.first}
           </span>
 
           <span className="nbq-plus">+</span>
 
-          <span className={question.blankPosition === "second" ? "nbq-question-mark" : ""}>
-            {question.blankPosition === "second" ? "?" : question.second}
+          <span
+            className={
+              question.blankPosition === "second"
+                ? "nbq-question-mark"
+                : ""
+            }
+          >
+            {question.blankPosition === "second"
+              ? "____"
+              : question.second}
           </span>
 
           <span className="nbq-equals">=</span>
-          <span>{question.total}</span>
+
+          <span
+            className={
+              question.blankPosition === "total"
+                ? "nbq-question-mark"
+                : ""
+            }
+          >
+            {question.blankPosition === "total"
+              ? "____"
+              : question.total}
+          </span>
         </div>
 
         <p className="nbq-instruction">

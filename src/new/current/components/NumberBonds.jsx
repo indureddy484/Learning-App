@@ -22,30 +22,50 @@ function generateQuestionPool(maxNumber) {
     for (let first = 0; first <= total; first++) {
       const second = total - first;
 
+      const hasZero = first === 0 || second === 0;
+
+      // Format 1: ____ + 2 = 5
       const firstQuestion = {
         first: null,
         second,
         total,
         blankPosition: "first",
         answer: first,
-        hasZero: first === 0 || second === 0,
+        hasZero,
       };
 
+      // Format 2: 2 + ____ = 5
       const secondQuestion = {
         first,
         second: null,
         total,
         blankPosition: "second",
         answer: second,
-        hasZero: first === 0 || second === 0,
+        hasZero,
       };
 
-      if (firstQuestion.hasZero) {
-        zeroQuestions.push(firstQuestion);
-        zeroQuestions.push(secondQuestion);
+      // Format 3: 2 + 2 = ____
+      const totalQuestion = {
+        first,
+        second,
+        total: null,
+        blankPosition: "total",
+        answer: total,
+        hasZero,
+      };
+
+      if (hasZero) {
+        zeroQuestions.push(
+          firstQuestion,
+          secondQuestion,
+          totalQuestion
+        );
       } else {
-        normalQuestions.push(firstQuestion);
-        normalQuestions.push(secondQuestion);
+        normalQuestions.push(
+          firstQuestion,
+          secondQuestion,
+          totalQuestion
+        );
       }
     }
   }
@@ -54,6 +74,7 @@ function generateQuestionPool(maxNumber) {
   const shuffledNormal = shuffleArray(normalQuestions);
 
   const mixedQuestions = [];
+
   let zeroIndex = 0;
   let normalIndex = 0;
   let count = 0;
@@ -63,7 +84,8 @@ function generateQuestionPool(maxNumber) {
     normalIndex < shuffledNormal.length
   ) {
     if (
-      (count % 6 === 5 || normalIndex >= shuffledNormal.length) &&
+      (count % 6 === 5 ||
+        normalIndex >= shuffledNormal.length) &&
       zeroIndex < shuffledZero.length
     ) {
       mixedQuestions.push(shuffledZero[zeroIndex++]);
@@ -149,6 +171,7 @@ function NumberBonds({ onBack }) {
     const nextQuestion = remainingQuestions[0];
 
     setQuestionPool(remainingQuestions.slice(1));
+
     setQuestion(
       prepareQuestion(nextQuestion, Number(level))
     );
@@ -230,7 +253,9 @@ function NumberBonds({ onBack }) {
               id="nb-level"
               className="nb-level-select"
               value={level}
-              onChange={(event) => startPractice(event.target.value)}
+              onChange={(event) =>
+                startPractice(event.target.value)
+              }
             >
               <option value="">Choose a level</option>
               <option value="5">Up to 5</option>
@@ -245,7 +270,9 @@ function NumberBonds({ onBack }) {
           <header className="nb-practice-topbar">
             <div className="nb-practice-heading">
               <div className="nb-eyebrow">MENTAL MATH</div>
+
               <h1>Number Bonds Practice</h1>
+
               <p>
                 Find the missing number and choose the correct answer.
               </p>
@@ -267,28 +294,52 @@ function NumberBonds({ onBack }) {
           </header>
 
           <main className="nb-practice-panel">
+
             <div className="nb-panel-top">
               <span>Practice Question {questionCount}</span>
               <span>Up to {level} · No timer</span>
             </div>
 
             <div className="nb-equation-card">
-              {question.blankPosition === "first" ? (
+
+              {question.blankPosition === "first" && (
                 <>
-                  <span className="nb-missing">?</span>
+                  <span className="nb-missing">____</span>
+
                   <span className="nb-operator">+</span>
+
                   <span>{question.second}</span>
                 </>
-              ) : (
+              )}
+
+              {question.blankPosition === "second" && (
                 <>
                   <span>{question.first}</span>
+
                   <span className="nb-operator">+</span>
-                  <span className="nb-missing">?</span>
+
+                  <span className="nb-missing">____</span>
+                </>
+              )}
+
+              {question.blankPosition === "total" && (
+                <>
+                  <span>{question.first}</span>
+
+                  <span className="nb-operator">+</span>
+
+                  <span>{question.second}</span>
                 </>
               )}
 
               <span className="nb-operator">=</span>
-              <span>{question.total}</span>
+
+              {question.blankPosition === "total" ? (
+                <span className="nb-missing">____</span>
+              ) : (
+                <span>{question.total}</span>
+              )}
+
             </div>
 
             <p className="nb-instruction">
@@ -349,6 +400,7 @@ function NumberBonds({ onBack }) {
             >
               Exit Practice
             </button>
+
           </main>
         </>
       )}

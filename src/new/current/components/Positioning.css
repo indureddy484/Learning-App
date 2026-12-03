@@ -1,0 +1,371 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.positioning-page {
+  height: 100vh;
+  min-height: 700px;
+  padding: 16px 4%;
+  background: #f6f4f8;
+  color: #393448;
+  font-family: inherit;
+  overflow-y: auto;
+}
+
+/* HEADER */
+
+.positioning-header {
+  max-width: 1250px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.positioning-back-button {
+  border: none;
+  border-radius: 12px;
+  padding: 13px 22px;
+  background: #7255a4;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.positioning-back-button:hover {
+  background: #60458e;
+}
+
+.positioning-heading span {
+  color: #8266a9;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.positioning-heading h1 {
+  margin: 3px 0 0;
+  color: #303b50;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+/* MAIN CARD */
+
+.positioning-card {
+  width: min(100%, 1100px);
+  margin: 0 auto;
+  padding: 22px 42px 20px;
+  background: #fff;
+  border: 1px solid #eee9f2;
+  border-radius: 24px;
+  box-shadow: 0 12px 35px rgba(55, 43, 72, 0.07);
+}
+
+/* CARD TOP */
+
+.positioning-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #634b8b;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+/* QUESTION */
+
+.positioning-question {
+  min-height: 112px;
+  padding: 18px;
+  border: 1px solid #e5ddef;
+  border-radius: 17px;
+  background: #f8f5fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.positioning-question h2 {
+  margin: 0;
+  color: #51416f;
+  font-size: 27px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.positioning-question h2 strong {
+  color: #a07845;
+}
+
+/* OBJECT ROW */
+
+.positioning-object-row {
+  width: 100%;
+  margin: 14px auto 12px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  align-items: center;
+}
+
+.positioning-object-row.count-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 800px;
+}
+
+.positioning-object {
+  height: 110px;
+  min-width: 0;
+  padding: 7px;
+  background: #fbfafc;
+  border: 1px solid #eeeaf2;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.positioning-object img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ANSWER INSTRUCTION */
+
+.positioning-instruction {
+  margin: 12px 0 10px;
+  text-align: center;
+  color: #777184;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ANSWER OPTIONS */
+
+.positioning-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.positioning-option {
+  position: relative;
+  min-height: 112px;
+  padding: 12px 45px;
+  border: 2px solid #d9cce8;
+  border-radius: 13px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.positioning-option:hover:not(:disabled) {
+  border-color: #9b80bd;
+  background: #faf8fc;
+}
+
+.positioning-option img {
+  width: 100%;
+  height: 88px;
+  object-fit: contain;
+}
+
+.positioning-option-letter {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #f0ebf6;
+  color: #654b8b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.positioning-option.option-correct {
+  border-color: #79a98b;
+  background: #f3f8f4;
+}
+
+.positioning-option.option-wrong {
+  border-color: #d69b9b;
+  background: #fcf5f5;
+}
+
+.positioning-option:disabled {
+  cursor: default;
+}
+
+.positioning-correct-mark {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #79a98b;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+/* FEEDBACK */
+
+.positioning-feedback {
+  margin: 10px auto 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.positioning-feedback.correct {
+  color: #568365;
+}
+
+.positioning-feedback.wrong {
+  color: #ad7373;
+}
+
+/* EXIT BUTTON */
+
+.positioning-exit-button {
+  display: block;
+  width: min(100%, 360px);
+  margin: 14px auto 0;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 12px;
+  background: #f0eaf7;
+  color: #634b8b;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.positioning-exit-button:hover {
+  background: #e7dff1;
+}
+
+/* ERROR */
+
+.positioning-error {
+  max-width: 600px;
+  margin: 50px auto;
+  padding: 30px;
+  border-radius: 16px;
+  background: #fff;
+  color: #72555a;
+  text-align: center;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .positioning-page {
+    height: auto;
+    min-height: 100vh;
+    padding: 16px 12px;
+  }
+
+  .positioning-header {
+    gap: 14px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .positioning-heading h1 {
+    font-size: 23px;
+  }
+
+  .positioning-card {
+    padding: 20px 15px;
+    border-radius: 18px;
+  }
+
+  .positioning-question h2 {
+    font-size: 21px;
+  }
+
+  .positioning-object-row,
+  .positioning-object-row.count-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .positioning-object {
+    height: 100px;
+    padding: 5px;
+  }
+
+  .positioning-options {
+    gap: 9px;
+  }
+
+  .positioning-option {
+    min-height: 112px;
+    padding: 10px 35px;
+  }
+
+  .positioning-option img {
+    height: 88px;
+  }
+
+  .positioning-option-letter {
+    left: 7px;
+    width: 23px;
+    height: 23px;
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 850px) and (min-width: 701px) {
+  .positioning-page {
+    padding-top: 10px;
+  }
+
+  .positioning-header {
+    margin-bottom: 10px;
+  }
+
+  .positioning-card {
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+
+  .positioning-object {
+    height: 95px;
+  }
+
+  .positioning-object-row {
+    margin-top: 10px;
+    margin-bottom: 8px;
+  }
+
+  .positioning-instruction {
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+
+  .positioning-exit-button {
+    margin-top: 10px;
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+}
